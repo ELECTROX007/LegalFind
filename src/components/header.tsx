@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Scales } from 'lucide-react';
+import { Scale } from 'lucide-react';
 
 export default function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-card shadow-sm">
       <div className="container mx-auto flex h-16 items-center px-4 md:px-6">
         <Link href="/" className="mr-6 flex items-center gap-2">
-          <Scales className="h-6 w-6 text-primary" />
+          <Scale className="h-6 w-6 text-primary" />
           <span className="text-xl font-bold font-headline text-primary">
             LegalFind
           </span>

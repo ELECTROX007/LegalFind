@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { Scales } from "lucide-react";
+import { Scale } from "lucide-react";
 
 interface MapPinProps {
   isPremium: boolean;
@@ -33,7 +33,7 @@ export default function MapPin({ isPremium, isVerified, isSelected }: MapPinProp
         />
       </svg>
       <div className="absolute top-[7px] left-1/2 -translate-x-1/2">
-        <Scales className="h-5 w-5 text-white" />
+        <Scale className="h-5 w-5 text-white" />
       </div>
     </div>
   );
