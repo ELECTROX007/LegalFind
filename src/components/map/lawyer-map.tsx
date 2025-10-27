@@ -88,26 +88,30 @@ export default function LawyerMap({
     }
     
     const map = mapInstance.current;
+    // Cleanup function
     return () => {
       if (map) {
         map.remove();
         mapInstance.current = null;
       }
     };
-  }, []);
+  }, []); // Empty dependency array ensures this runs only once on mount and unmount
 
   useEffect(() => {
-    if (mapInstance.current) {
-      mapInstance.current.flyTo(center, 12, {
-        animate: true,
-        duration: 1.5
-      });
+    if (mapInstance.current && center) {
+        const isUserLocation = userLocation && center[0] === userLocation[0] && center[1] === userLocation[1];
+        const targetZoom = isUserLocation ? 14 : 12;
+        mapInstance.current.flyTo(center, targetZoom, {
+            animate: true,
+            duration: 1.5
+        });
     }
-  }, [center]);
+}, [center, userLocation]);
+
 
   useEffect(() => {
     const group = clusterGroup.current;
-    if (group) {
+    if (group && mapInstance.current) {
         group.clearLayers();
         lawyers.forEach((lawyer) => {
             const marker = L.marker([lawyer.location.lat, lawyer.location.lng], {
@@ -144,7 +148,7 @@ export default function LawyerMap({
         popup.openOn(map);
         popupRef.current = popup;
         
-        map.flyTo([selectedLawyer.location.lat, selectedLawyer.location.lng], map.getZoom(), {
+        map.flyTo([selectedLawyer.location.lat, selectedLawyer.location.lng], map.getZoom() < 14 ? 14 : map.getZoom(), {
           animate: true,
           duration: 0.5
         });
