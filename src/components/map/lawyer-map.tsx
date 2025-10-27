@@ -7,12 +7,14 @@ import type { Lawyer } from "@/lib/types";
 import { renderToStaticMarkup } from 'react-dom/server';
 import MapPin from "./map-pin";
 import MapInfoWindow from "./map-infowindow";
+import { User } from "lucide-react";
 
 interface LawyerMapProps {
   lawyers: Lawyer[];
   selectedLawyerId: number | null;
   onMarkerClick: (id: number | null) => void;
   center: [number, number];
+  userLocation: [number, number] | null;
 }
 
 const createCustomIcon = (lawyer: Lawyer, isSelected: boolean) => {
@@ -33,20 +35,40 @@ const createCustomIcon = (lawyer: Lawyer, isSelected: boolean) => {
     });
 };
 
+const createUserLocationIcon = () => {
+    const pinHtml = renderToStaticMarkup(
+      <div className="relative w-8 h-10" style={{ color: 'hsl(217, 89%, 61%)' }}>
+        <svg viewBox="0 0 32 40" fill="currentColor" className="drop-shadow-lg">
+          <path d="M16 0C7.163 0 0 7.163 0 16c0 6.642 7.162 17.065 14.774 23.476a1.5 1.5 0 002.452 0C24.838 33.065 32 22.642 32 16 32 7.163 24.837 0 16 0z" />
+        </svg>
+        <div className="absolute top-[7px] left-1/2 -translate-x-1/2">
+          <User className="h-5 w-5 text-white" />
+        </div>
+      </div>
+    );
+    return L.divIcon({
+        html: pinHtml,
+        className: 'bg-transparent border-none',
+        iconSize: [32, 40],
+        iconAnchor: [16, 40],
+    });
+}
+
 export default function LawyerMap({
   lawyers,
   selectedLawyerId,
   onMarkerClick,
   center,
+  userLocation,
 }: LawyerMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<L.Map | null>(null);
   const clusterGroup = useRef<L.MarkerClusterGroup | null>(null);
   const popupRef = useRef<L.Popup | null>(null);
+  const userMarkerRef = useRef<L.Marker | null>(null);
 
   useEffect(() => {
     if (mapRef.current && !mapInstance.current) {
-      // Initialize map only once
       const map = L.map(mapRef.current, {
         center: center,
         zoom: 12,
@@ -65,7 +87,6 @@ export default function LawyerMap({
       map.addLayer(clusterGroup.current);
     }
     
-    // Cleanup on component unmount
     const map = mapInstance.current;
     return () => {
       if (map) {
@@ -85,7 +106,6 @@ export default function LawyerMap({
   }, [center]);
 
   useEffect(() => {
-    // Handle lawyer markers
     const group = clusterGroup.current;
     if (group) {
         group.clearLayers();
@@ -105,7 +125,6 @@ export default function LawyerMap({
     const map = mapInstance.current;
     if (!map) return;
 
-    // Remove existing popup if any
     if (popupRef.current) {
         map.removeLayer(popupRef.current);
         popupRef.current = null;
@@ -132,6 +151,25 @@ export default function LawyerMap({
 
     }
   }, [selectedLawyerId, lawyers, onMarkerClick]);
+
+  useEffect(() => {
+    const map = mapInstance.current;
+    if (!map) return;
+
+    // Remove existing user marker
+    if (userMarkerRef.current) {
+      map.removeLayer(userMarkerRef.current);
+      userMarkerRef.current = null;
+    }
+
+    if (userLocation) {
+      const marker = L.marker(userLocation, {
+        icon: createUserLocationIcon(),
+        zIndexOffset: 1000 // Ensure user marker is on top
+      }).addTo(map);
+      userMarkerRef.current = marker;
+    }
+  }, [userLocation]);
 
 
   return <div ref={mapRef} style={{ height: "100%", width: "100%", zIndex: 0 }} />;

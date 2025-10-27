@@ -21,6 +21,8 @@ export default function Home() {
   });
   const [selectedLawyerId, setSelectedLawyerId] = useState<number | null>(null);
   const [mapCenter, setMapCenter] = useState<[number, number]>([28.6139, 77.209]); // Default to Delhi
+  const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+
 
   const filteredLawyers = useMemo(() => {
     return allLawyers.filter((lawyer) => {
@@ -56,6 +58,7 @@ export default function Home() {
   
   const handleLocationUpdate = (coords: { lat: number; lng: number }) => {
     setMapCenter([coords.lat, coords.lng]);
+    setUserLocation([coords.lat, coords.lng]);
   };
 
   return (
@@ -106,6 +109,7 @@ export default function Home() {
               selectedLawyerId={selectedLawyerId}
               onMarkerClick={setSelectedLawyerId}
               center={mapCenter}
+              userLocation={userLocation}
             />
           </section>
         </div>
