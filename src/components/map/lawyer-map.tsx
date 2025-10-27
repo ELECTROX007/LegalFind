@@ -1,13 +1,12 @@
 "use client";
 
-import { MapContainer, TileLayer, Popup, useMap } from "react-leaflet";
+import React, { useEffect, useRef } from "react";
 import L from 'leaflet';
 import 'leaflet.markercluster';
 import type { Lawyer } from "@/lib/types";
-import React, { useEffect, useRef } from "react";
+import { renderToStaticMarkup } from 'react-dom/server';
 import MapPin from "./map-pin";
 import MapInfoWindow from "./map-infowindow";
-import { renderToStaticMarkup } from 'react-dom/server';
 
 interface LawyerMapProps {
   lawyers: Lawyer[];
@@ -33,125 +32,95 @@ const createCustomIcon = (lawyer: Lawyer, isSelected: boolean) => {
     });
 };
 
-const MapUpdater = ({ selectedLawyerId, lawyers }: { selectedLawyerId: number | null, lawyers: Lawyer[] }) => {
-  const map = useMap();
-  useEffect(() => {
-    if (selectedLawyerId) {
-      const lawyer = lawyers.find(l => l.id === selectedLawyerId);
-      if (lawyer) {
-        map.flyTo([lawyer.location.lat, lawyer.location.lng], map.getZoom(), {
-          animate: true,
-          duration: 0.5
-        });
-      }
-    }
-  }, [selectedLawyerId, lawyers, map]);
-
-  return null;
-}
-
-const MarkerCluster = ({ lawyers, selectedLawyerId, onMarkerClick }: Omit<LawyerMapProps, 'center' | 'zoom'>) => {
-  const map = useMap();
-  const clusterGroupRef = useRef<L.MarkerClusterGroup | null>(null);
-
-  useEffect(() => {
-    if (!map) return;
-    
-    clusterGroupRef.current = L.markerClusterGroup();
-    map.addLayer(clusterGroupRef.current);
-
-    return () => {
-      if (clusterGroupRef.current) {
-        map.removeLayer(clusterGroupRef.current);
-        clusterGroupRef.current = null;
-      }
-    };
-  }, [map]);
-
-  useEffect(() => {
-    if (clusterGroupRef.current) {
-      clusterGroupRef.current.clearLayers();
-      lawyers.forEach((lawyer) => {
-        const marker = L.marker([lawyer.location.lat, lawyer.location.lng], {
-          icon: createCustomIcon(lawyer, lawyer.id === selectedLawyerId),
-        });
-
-        marker.on('click', () => {
-          onMarkerClick(lawyer.id);
-        });
-        
-        clusterGroupRef.current?.addLayer(marker);
-      });
-    }
-  }, [lawyers, selectedLawyerId, onMarkerClick]);
-
-  useEffect(() => {
-      if(clusterGroupRef.current) {
-          clusterGroupRef.current.eachLayer(layer => {
-              if (layer instanceof L.Marker) {
-                  const lawyer = lawyers.find(l => l.location.lat === layer.getLatLng().lat && l.location.lng === layer.getLatLng().lng);
-                  if (lawyer) {
-                      layer.setIcon(createCustomIcon(lawyer, lawyer.id === selectedLawyerId));
-                  }
-              }
-          })
-      }
-  }, [selectedLawyerId, lawyers]);
-
-
-  return null;
-}
-
-
 export default function LawyerMap({
   lawyers,
   selectedLawyerId,
   onMarkerClick,
-}: Omit<LawyerMapProps, 'center' | 'zoom'>) {
-
-  const selectedLawyer = lawyers.find((l) => l.id === selectedLawyerId);
+}: LawyerMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
-  
+  const mapInstance = useRef<L.Map | null>(null);
+  const clusterGroup = useRef<L.MarkerClusterGroup | null>(null);
+  const popupRef = useRef<L.Popup | null>(null);
+
   useEffect(() => {
-    const mapContainer = mapRef.current;
+    if (mapRef.current && !mapInstance.current) {
+      // Initialize map only once
+      const map = L.map(mapRef.current, {
+        center: [28.6139, 77.209],
+        zoom: 11,
+        scrollWheelZoom: true,
+      });
+      mapInstance.current = map;
+
+      L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        }
+      ).addTo(map);
+
+      clusterGroup.current = L.markerClusterGroup();
+      map.addLayer(clusterGroup.current);
+    }
     
     return () => {
-      if (mapContainer && (mapContainer as any)._leaflet_id) {
-        const mapInstance = (mapContainer as any)._leaflet_map;
-        if(mapInstance) {
-          mapInstance.remove();
-        }
+      // Cleanup on component unmount
+      if (mapInstance.current) {
+        mapInstance.current.remove();
+        mapInstance.current = null;
       }
     };
   }, []);
 
+  useEffect(() => {
+    // Handle lawyer markers
+    const group = clusterGroup.current;
+    if (group) {
+        group.clearLayers();
+        lawyers.forEach((lawyer) => {
+            const marker = L.marker([lawyer.location.lat, lawyer.location.lng], {
+              icon: createCustomIcon(lawyer, lawyer.id === selectedLawyerId),
+            });
+            marker.on('click', () => {
+              onMarkerClick(lawyer.id);
+            });
+            group.addLayer(marker);
+        });
+    }
+  }, [lawyers, selectedLawyerId, onMarkerClick]);
 
-  return (
-    <div ref={mapRef} style={{ height: "100%", width: "100%" }}>
-        <MapContainer
-          center={[28.6139, 77.209]}
-          zoom={11}
-          scrollWheelZoom={true}
-          style={{ height: "100%", width: "100%", zIndex: 0 }}
-        >
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
-          <MarkerCluster 
-            lawyers={lawyers}
-            selectedLawyerId={selectedLawyerId}
-            onMarkerClick={onMarkerClick}
-          />
-          
-          {selectedLawyer && (
-              <Popup position={[selectedLawyer.location.lat, selectedLawyer.location.lng]} autoClose={false} closeOnClick={false} onClose={() => onMarkerClick(null)}>
-                    <MapInfoWindow lawyer={selectedLawyer} />
-              </Popup>
-          )}
+  useEffect(() => {
+    const map = mapInstance.current;
+    if (!map) return;
 
-          <MapUpdater selectedLawyerId={selectedLawyerId} lawyers={lawyers} />
-        </MapContainer>
-    </div>
-  );
+    // Remove existing popup if any
+    if (popupRef.current) {
+        map.removeLayer(popupRef.current);
+        popupRef.current = null;
+    }
+    
+    const selectedLawyer = lawyers.find((l) => l.id === selectedLawyerId);
+
+    if (selectedLawyer) {
+        const popupContent = renderToStaticMarkup(<MapInfoWindow lawyer={selectedLawyer} />);
+        const popup = L.popup({ autoClose: false, closeOnClick: false, closeButton: true })
+            .setLatLng([selectedLawyer.location.lat, selectedLawyer.location.lng])
+            .setContent(popupContent)
+            .on('remove', () => {
+                onMarkerClick(null);
+            });
+        
+        popup.openOn(map);
+        popupRef.current = popup;
+        
+        map.flyTo([selectedLawyer.location.lat, selectedLawyer.location.lng], map.getZoom(), {
+          animate: true,
+          duration: 0.5
+        });
+
+    }
+  }, [selectedLawyerId, lawyers, onMarkerClick]);
+
+
+  return <div ref={mapRef} style={{ height: "100%", width: "100%", zIndex: 0 }} />;
 }
