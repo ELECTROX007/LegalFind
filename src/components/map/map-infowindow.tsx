@@ -15,7 +15,7 @@ export default function MapInfoWindow({ lawyer }: MapInfoWindowProps) {
   const avatarUrl = image ? image.imageUrl : lawyer.avatarUrl;
 
   return (
-    <div className="p-1 font-body text-foreground">
+    <div className="p-1 font-body text-foreground w-60">
         <div className="flex items-center gap-3">
              <Avatar className="h-12 w-12">
                 <AvatarImage src={avatarUrl} alt={lawyer.name} data-ai-hint="person portrait" />
@@ -23,7 +23,7 @@ export default function MapInfoWindow({ lawyer }: MapInfoWindowProps) {
             </Avatar>
             <div>
                 <h3 className="font-bold font-headline text-base text-primary">{lawyer.name}</h3>
-                <p className="text-xs text-muted-foreground">{lawyer.specializations.join(", ")}</p>
+                <p className="text-xs text-muted-foreground line-clamp-1">{lawyer.specializations.join(", ")}</p>
             </div>
         </div>
         <div className="flex items-center gap-2 mt-2">
