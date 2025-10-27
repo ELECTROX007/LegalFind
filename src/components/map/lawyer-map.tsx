@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useRef } from "react";
@@ -100,7 +101,7 @@ export default function LawyerMap({
   }, []); // Empty dependency array ensures this runs only once on mount and unmount
 
   useEffect(() => {
-    if (mapInstance.current && center) {
+    if (mapInstance.current && center && isFinite(center[0]) && isFinite(center[1])) {
         const isUserLocation = userLocation && center[0] === userLocation[0] && center[1] === userLocation[1];
         const targetZoom = isUserLocation ? 14 : 12;
         mapInstance.current.flyTo(center, targetZoom, {
