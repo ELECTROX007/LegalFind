@@ -1,6 +1,6 @@
 "use client";
 
-import { MapContainer, TileLayer, Popup, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, TileLayer, Popup, useMap } from "react-leaflet";
 import L from 'leaflet';
 import 'leaflet.markercluster';
 import type { Lawyer } from "@/lib/types";
@@ -55,13 +55,16 @@ const MarkerCluster = ({ lawyers, selectedLawyerId, onMarkerClick }: LawyerMapPr
   const clusterGroupRef = useRef<L.MarkerClusterGroup | null>(null);
 
   useEffect(() => {
-    if (!map || clusterGroupRef.current) return;
-
-    const clusterGroup = L.markerClusterGroup();
-    clusterGroupRef.current = clusterGroup;
-    map.addLayer(clusterGroup);
+    if (!map) return;
+    
+    // Initialize cluster group only once
+    if (!clusterGroupRef.current) {
+        clusterGroupRef.current = L.markerClusterGroup();
+        map.addLayer(clusterGroupRef.current);
+    }
 
     return () => {
+      // Cleanup on component unmount
       if (clusterGroupRef.current) {
         map.removeLayer(clusterGroupRef.current);
         clusterGroupRef.current = null;
@@ -86,7 +89,7 @@ const MarkerCluster = ({ lawyers, selectedLawyerId, onMarkerClick }: LawyerMapPr
     }
   }, [lawyers, selectedLawyerId, onMarkerClick]);
 
-  // Update icons when selection changes
+  // Update icons when selection changes without clearing layers
   useEffect(() => {
       if(clusterGroupRef.current) {
           clusterGroupRef.current.eachLayer(layer => {
@@ -98,7 +101,6 @@ const MarkerCluster = ({ lawyers, selectedLawyerId, onMarkerClick }: LawyerMapPr
               }
           })
       }
-
   }, [selectedLawyerId, lawyers]);
 
 
