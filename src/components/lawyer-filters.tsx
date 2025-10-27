@@ -70,6 +70,13 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
     }
 
     setIsLocating(true);
+    
+    const positionOptions: PositionOptions = {
+      enableHighAccuracy: true,
+      timeout: 5000,
+      maximumAge: 0,
+    };
+
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
@@ -88,7 +95,8 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
           description: 'Unable to retrieve your location. Please check browser permissions.',
         });
         console.error('Geolocation error:', error);
-      }
+      },
+      positionOptions
     );
   };
 
