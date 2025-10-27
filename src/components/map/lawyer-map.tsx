@@ -1,10 +1,10 @@
 "use client";
 
-import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
-import L from 'leaflet';
-import MarkerClusterGroup from 'react-leaflet-cluster';
+import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from "react-leaflet";
+import L, { MarkerClusterGroup } from 'leaflet';
+import 'leaflet.markercluster';
 import type { Lawyer } from "@/lib/types";
-import { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import MapPin from "./map-pin";
 import MapInfoWindow from "./map-infowindow";
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -50,6 +50,58 @@ const MapUpdater = ({ selectedLawyerId, lawyers }: { selectedLawyerId: number | 
   return null;
 }
 
+const MarkerCluster = ({ lawyers, selectedLawyerId, onMarkerClick }: LawyerMapProps) => {
+  const map = useMap();
+  const clusterGroupRef = useRef<L.MarkerClusterGroup | null>(null);
+
+  useEffect(() => {
+    if (map) {
+      // Initialize cluster group
+      const clusterGroup = L.markerClusterGroup();
+      clusterGroupRef.current = clusterGroup;
+
+      // Add markers to the cluster group
+      lawyers.forEach((lawyer) => {
+        const marker = L.marker([lawyer.location.lat, lawyer.location.lng], {
+          icon: createCustomIcon(lawyer, lawyer.id === selectedLawyerId),
+        });
+
+        marker.on('click', () => {
+          onMarkerClick(lawyer.id);
+        });
+        
+        clusterGroup.addLayer(marker);
+      });
+
+      // Add the cluster group to the map
+      map.addLayer(clusterGroup);
+
+      // Cleanup on unmount
+      return () => {
+        map.removeLayer(clusterGroup);
+      };
+    }
+  }, [map, lawyers]);
+
+  // Update icons when selection changes
+  useEffect(() => {
+      if(clusterGroupRef.current) {
+          clusterGroupRef.current.eachLayer(layer => {
+              if (layer instanceof L.Marker) {
+                  const lawyer = lawyers.find(l => l.location.lat === layer.getLatLng().lat && l.location.lng === layer.getLatLng().lng);
+                  if (lawyer) {
+                      layer.setIcon(createCustomIcon(lawyer, lawyer.id === selectedLawyerId));
+                  }
+              }
+          })
+      }
+
+  }, [selectedLawyerId, lawyers]);
+
+
+  return null;
+}
+
 
 export default function LawyerMap({
   lawyers,
@@ -70,20 +122,11 @@ export default function LawyerMap({
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      <MarkerClusterGroup chunkedLoading>
-          {lawyers.map((lawyer) => (
-            <Marker
-              key={lawyer.id}
-              position={[lawyer.location.lat, lawyer.location.lng]}
-              icon={createCustomIcon(lawyer, lawyer.id === selectedLawyerId)}
-              eventHandlers={{
-                click: () => {
-                  onMarkerClick(lawyer.id);
-                },
-              }}
-            />
-          ))}
-      </MarkerClusterGroup>
+      <MarkerCluster 
+        lawyers={lawyers}
+        selectedLawyerId={selectedLawyerId}
+        onMarkerClick={onMarkerClick}
+      />
       
       {selectedLawyer && (
           <Popup position={[selectedLawyer.location.lat, selectedLawyer.location.lng]} autoClose={false} closeOnClick={false} onClose={() => onMarkerClick(null)}>
