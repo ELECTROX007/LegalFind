@@ -1,7 +1,7 @@
 "use client";
 
-import { MapContainer, TileLayer, Marker, Popup, useMap, useMapEvents } from "react-leaflet";
-import L, { MarkerClusterGroup } from 'leaflet';
+import { MapContainer, TileLayer, Popup, useMap, useMapEvents } from "react-leaflet";
+import L from 'leaflet';
 import 'leaflet.markercluster';
 import type { Lawyer } from "@/lib/types";
 import React, { useEffect, useRef } from "react";
@@ -55,12 +55,23 @@ const MarkerCluster = ({ lawyers, selectedLawyerId, onMarkerClick }: LawyerMapPr
   const clusterGroupRef = useRef<L.MarkerClusterGroup | null>(null);
 
   useEffect(() => {
-    if (map) {
-      // Initialize cluster group
-      const clusterGroup = L.markerClusterGroup();
-      clusterGroupRef.current = clusterGroup;
+    if (!map || clusterGroupRef.current) return;
 
-      // Add markers to the cluster group
+    const clusterGroup = L.markerClusterGroup();
+    clusterGroupRef.current = clusterGroup;
+    map.addLayer(clusterGroup);
+
+    return () => {
+      if (clusterGroupRef.current) {
+        map.removeLayer(clusterGroupRef.current);
+        clusterGroupRef.current = null;
+      }
+    };
+  }, [map]);
+
+  useEffect(() => {
+    if (clusterGroupRef.current) {
+      clusterGroupRef.current.clearLayers();
       lawyers.forEach((lawyer) => {
         const marker = L.marker([lawyer.location.lat, lawyer.location.lng], {
           icon: createCustomIcon(lawyer, lawyer.id === selectedLawyerId),
@@ -70,18 +81,10 @@ const MarkerCluster = ({ lawyers, selectedLawyerId, onMarkerClick }: LawyerMapPr
           onMarkerClick(lawyer.id);
         });
         
-        clusterGroup.addLayer(marker);
+        clusterGroupRef.current?.addLayer(marker);
       });
-
-      // Add the cluster group to the map
-      map.addLayer(clusterGroup);
-
-      // Cleanup on unmount
-      return () => {
-        map.removeLayer(clusterGroup);
-      };
     }
-  }, [map, lawyers]);
+  }, [lawyers, selectedLawyerId, onMarkerClick]);
 
   // Update icons when selection changes
   useEffect(() => {
