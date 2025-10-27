@@ -57,12 +57,10 @@ const MarkerCluster = ({ lawyers, selectedLawyerId, onMarkerClick }: Omit<Lawyer
   useEffect(() => {
     if (!map) return;
     
-    // Initialize cluster group
     clusterGroupRef.current = L.markerClusterGroup();
     map.addLayer(clusterGroupRef.current);
 
     return () => {
-      // Cleanup on component unmount
       if (clusterGroupRef.current) {
         map.removeLayer(clusterGroupRef.current);
         clusterGroupRef.current = null;
@@ -87,7 +85,6 @@ const MarkerCluster = ({ lawyers, selectedLawyerId, onMarkerClick }: Omit<Lawyer
     }
   }, [lawyers, selectedLawyerId, onMarkerClick]);
 
-  // Update icons when selection changes without clearing layers
   useEffect(() => {
       if(clusterGroupRef.current) {
           clusterGroupRef.current.eachLayer(layer => {
@@ -114,11 +111,8 @@ export default function LawyerMap({
 
   const selectedLawyer = lawyers.find((l) => l.id === selectedLawyerId);
   const mapRef = useRef<HTMLDivElement>(null);
-  const isMapInitialized = useRef(false);
-
+  
   useEffect(() => {
-    // This effect handles the cleanup. When the component unmounts,
-    // we check if a map was on the container and destroy it.
     const mapContainer = mapRef.current;
     
     return () => {
@@ -128,7 +122,6 @@ export default function LawyerMap({
           mapInstance.remove();
         }
       }
-      isMapInitialized.current = false;
     };
   }, []);
 
@@ -140,7 +133,6 @@ export default function LawyerMap({
           zoom={11}
           scrollWheelZoom={true}
           style={{ height: "100%", width: "100%", zIndex: 0 }}
-          whenCreated={() => { isMapInitialized.current = true; }}
         >
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
