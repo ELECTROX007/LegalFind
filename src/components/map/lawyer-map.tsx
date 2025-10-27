@@ -13,8 +13,6 @@ interface LawyerMapProps {
   lawyers: Lawyer[];
   selectedLawyerId: number | null;
   onMarkerClick: (id: number | null) => void;
-  center: [number, number];
-  zoom: number;
 }
 
 const createCustomIcon = (lawyer: Lawyer, isSelected: boolean) => {
