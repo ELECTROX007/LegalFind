@@ -13,6 +13,8 @@ interface LawyerMapProps {
   lawyers: Lawyer[];
   selectedLawyerId: number | null;
   onMarkerClick: (id: number | null) => void;
+  center: [number, number];
+  zoom: number;
 }
 
 const createCustomIcon = (lawyer: Lawyer, isSelected: boolean) => {
@@ -50,18 +52,16 @@ const MapUpdater = ({ selectedLawyerId, lawyers }: { selectedLawyerId: number | 
   return null;
 }
 
-const MarkerCluster = ({ lawyers, selectedLawyerId, onMarkerClick }: LawyerMapProps) => {
+const MarkerCluster = ({ lawyers, selectedLawyerId, onMarkerClick }: Omit<LawyerMapProps, 'center' | 'zoom'>) => {
   const map = useMap();
   const clusterGroupRef = useRef<L.MarkerClusterGroup | null>(null);
 
   useEffect(() => {
     if (!map) return;
     
-    // Initialize cluster group only once
-    if (!clusterGroupRef.current) {
-        clusterGroupRef.current = L.markerClusterGroup();
-        map.addLayer(clusterGroupRef.current);
-    }
+    // Initialize cluster group
+    clusterGroupRef.current = L.markerClusterGroup();
+    map.addLayer(clusterGroupRef.current);
 
     return () => {
       // Cleanup on component unmount
@@ -112,34 +112,56 @@ export default function LawyerMap({
   lawyers,
   selectedLawyerId,
   onMarkerClick,
-}: LawyerMapProps) {
+}: Omit<LawyerMapProps, 'center' | 'zoom'>) {
 
   const selectedLawyer = lawyers.find((l) => l.id === selectedLawyerId);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const isMapInitialized = useRef(false);
+
+  useEffect(() => {
+    // This effect handles the cleanup. When the component unmounts,
+    // we check if a map was on the container and destroy it.
+    const mapContainer = mapRef.current;
+    
+    return () => {
+      if (mapContainer && (mapContainer as any)._leaflet_id) {
+        const mapInstance = (mapContainer as any)._leaflet_map;
+        if(mapInstance) {
+          mapInstance.remove();
+        }
+      }
+      isMapInitialized.current = false;
+    };
+  }, []);
+
 
   return (
-    <MapContainer
-      center={[28.6139, 77.209]}
-      zoom={11}
-      scrollWheelZoom={true}
-      style={{ height: "100%", width: "100%", zIndex: 0 }}
-    >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-      />
-      <MarkerCluster 
-        lawyers={lawyers}
-        selectedLawyerId={selectedLawyerId}
-        onMarkerClick={onMarkerClick}
-      />
-      
-      {selectedLawyer && (
-          <Popup position={[selectedLawyer.location.lat, selectedLawyer.location.lng]} autoClose={false} closeOnClick={false} onClose={() => onMarkerClick(null)}>
-                <MapInfoWindow lawyer={selectedLawyer} />
-          </Popup>
-      )}
+    <div ref={mapRef} style={{ height: "100%", width: "100%" }}>
+        <MapContainer
+          center={[28.6139, 77.209]}
+          zoom={11}
+          scrollWheelZoom={true}
+          style={{ height: "100%", width: "100%", zIndex: 0 }}
+          whenCreated={() => { isMapInitialized.current = true; }}
+        >
+          <TileLayer
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          />
+          <MarkerCluster 
+            lawyers={lawyers}
+            selectedLawyerId={selectedLawyerId}
+            onMarkerClick={onMarkerClick}
+          />
+          
+          {selectedLawyer && (
+              <Popup position={[selectedLawyer.location.lat, selectedLawyer.location.lng]} autoClose={false} closeOnClick={false} onClose={() => onMarkerClick(null)}>
+                    <MapInfoWindow lawyer={selectedLawyer} />
+              </Popup>
+          )}
 
-      <MapUpdater selectedLawyerId={selectedLawyerId} lawyers={lawyers} />
-    </MapContainer>
+          <MapUpdater selectedLawyerId={selectedLawyerId} lawyers={lawyers} />
+        </MapContainer>
+    </div>
   );
 }
