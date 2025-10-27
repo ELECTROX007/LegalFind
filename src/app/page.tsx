@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { lawyers as allLawyers } from '@/lib/data';
 import type { Lawyer } from '@/lib/types';
 import Header from '@/components/header';
@@ -10,7 +10,10 @@ import LawyerMapContainer from '@/components/map/lawyer-map-container';
 import { Separator } from '@/components/ui/separator';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search } from 'lucide-react';
+import { Search, List, Map } from 'lucide-react';
+import { useMediaQuery } from '@/hooks/use-media-query';
+
+type ViewMode = 'list' | 'map';
 
 export default function Home() {
   const [filters, setFilters] = useState<any>({
@@ -22,7 +25,9 @@ export default function Home() {
   const [selectedLawyerId, setSelectedLawyerId] = useState<number | null>(null);
   const [mapCenter, setMapCenter] = useState<[number, number]>([28.6139, 77.209]); // Default to Delhi
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+  const [viewMode, setViewMode] = useState<ViewMode>('list');
 
+  const isDesktop = useMediaQuery('(min-width: 768px)');
 
   const filteredLawyers = useMemo(() => {
     return allLawyers.filter((lawyer) => {
@@ -51,6 +56,12 @@ export default function Home() {
       return true;
     });
   }, [filters]);
+  
+  useEffect(() => {
+    if (!isDesktop && selectedLawyerId !== null) {
+      setViewMode('map');
+    }
+  }, [selectedLawyerId, isDesktop]);
 
   const handleMouseOverLawyer = (lawyerId: number | null) => {
     setSelectedLawyerId(lawyerId);
@@ -59,6 +70,9 @@ export default function Home() {
   const handleLocationUpdate = (coords: { lat: number; lng: number }) => {
     setMapCenter([coords.lat, coords.lng]);
     setUserLocation([coords.lat, coords.lng]);
+    if(!isDesktop) {
+        setViewMode('map');
+    }
   };
 
   return (
@@ -87,7 +101,7 @@ export default function Home() {
         </section>
 
         <div className="flex-1 grid md:grid-cols-[minmax(400px,25%)_1fr] overflow-hidden">
-          <aside className="border-r flex flex-col h-full bg-card">
+          <aside className={ `border-r flex-col h-full bg-card ${isDesktop || viewMode === 'list' ? 'flex' : 'hidden'}` }>
             <div className="p-4">
               <LawyerFilters 
                 onFilterChange={setFilters} 
@@ -103,16 +117,29 @@ export default function Home() {
             </div>
           </aside>
 
-          <section className="h-full overflow-hidden relative">
+          <section className={ `h-full overflow-hidden relative ${isDesktop || viewMode === 'map' ? 'block' : 'hidden'}` }>
             <LawyerMapContainer
               lawyers={filteredLawyers}
               selectedLawyerId={selectedLawyerId}
               onMarkerClick={setSelectedLawyerId}
               center={mapCenter}
               userLocation={userLocation}
+              isMapViewVisible={isDesktop || viewMode === 'map'}
             />
           </section>
         </div>
+        
+        {!isDesktop && (
+            <div className="fixed bottom-4 right-4 z-[1000] flex flex-col gap-2">
+                <Button 
+                    size="icon" 
+                    className="rounded-full h-14 w-14 shadow-lg"
+                    onClick={() => setViewMode(viewMode === 'list' ? 'map' : 'list')}
+                >
+                    {viewMode === 'list' ? <Map /> : <List />}
+                </Button>
+            </div>
+        )}
       </main>
     </div>
   );

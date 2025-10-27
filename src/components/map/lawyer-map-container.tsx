@@ -15,6 +15,7 @@ interface LawyerMapContainerProps {
   onMarkerClick: (id: number | null) => void;
   center: [number, number];
   userLocation: [number, number] | null;
+  isMapViewVisible?: boolean;
 }
 
 export default function LawyerMapContainer({
@@ -23,6 +24,7 @@ export default function LawyerMapContainer({
   onMarkerClick,
   center,
   userLocation,
+  isMapViewVisible,
 }: LawyerMapContainerProps) {
 
   return (
@@ -32,6 +34,7 @@ export default function LawyerMapContainer({
         onMarkerClick={onMarkerClick}
         center={center}
         userLocation={userLocation}
+        isMapViewVisible={isMapViewVisible}
       />
   );
 }

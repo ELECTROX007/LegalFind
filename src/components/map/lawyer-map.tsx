@@ -15,6 +15,7 @@ interface LawyerMapProps {
   onMarkerClick: (id: number | null) => void;
   center: [number, number];
   userLocation: [number, number] | null;
+  isMapViewVisible?: boolean;
 }
 
 const createCustomIcon = (lawyer: Lawyer, isSelected: boolean) => {
@@ -60,6 +61,7 @@ export default function LawyerMap({
   onMarkerClick,
   center,
   userLocation,
+  isMapViewVisible,
 }: LawyerMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<L.Map | null>(null);
@@ -106,7 +108,14 @@ export default function LawyerMap({
             duration: 1.5
         });
     }
-}, [center, userLocation]);
+  }, [center, userLocation]);
+
+  useEffect(() => {
+    if (mapInstance.current && isMapViewVisible) {
+      const timer = setTimeout(() => mapInstance.current?.invalidateSize(), 300);
+      return () => clearTimeout(timer);
+    }
+  }, [isMapViewVisible]);
 
 
   useEffect(() => {
