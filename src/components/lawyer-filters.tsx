@@ -89,14 +89,15 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
     let locationFound = false;
 
     const successCallback = (position: GeolocationPosition) => {
+      if (!locationFound) {
         locationFound = true;
-        const { latitude, longitude } = position.coords;
-        onLocationUpdate({ lat: latitude, lng: longitude });
         toast({
           title: 'Location Updated',
           description: 'Map centered to your current location.',
         });
-        stopWatchingLocation();
+      }
+        const { latitude, longitude } = position.coords;
+        onLocationUpdate({ lat: latitude, lng: longitude });
     };
 
     const errorCallback = (error: GeolocationPositionError) => {
@@ -117,8 +118,9 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
     
     watchIdRef.current = navigator.geolocation.watchPosition(successCallback, errorCallback, positionOptions);
 
-    // Stop watching after a timeout if no location is found
+    // Stop watching after a timeout regardless of success
     setTimeout(() => {
+        stopWatchingLocation();
         if (!locationFound) {
             errorCallback({ code: 3, message: 'Timeout expired', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 });
         }
