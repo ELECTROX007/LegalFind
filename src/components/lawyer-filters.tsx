@@ -12,25 +12,30 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { specializationsList, experienceLevels } from '@/lib/data';
-import { MapPin } from 'lucide-react';
+import { MapPin, Loader2 } from 'lucide-react';
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/components/ui/accordion"
+} from "@/components/ui/accordion";
+import { useToast } from "@/hooks/use-toast";
+
 
 interface LawyerFiltersProps {
   onFilterChange: (filters: any) => void;
+  onLocationUpdate: (coords: { lat: number; lng: number }) => void;
 }
 
-export default function LawyerFilters({ onFilterChange }: LawyerFiltersProps) {
+export default function LawyerFilters({ onFilterChange, onLocationUpdate }: LawyerFiltersProps) {
   const [filters, setFilters] = useState({
     specializations: [] as string[],
     experience: 'all',
     verified: false,
     premium: false,
   });
+  const [isLocating, setIsLocating] = useState(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     onFilterChange(filters);
@@ -53,6 +58,40 @@ export default function LawyerFilters({ onFilterChange }: LawyerFiltersProps) {
       premium: false,
     });
   };
+
+  const handleUseMyLocation = () => {
+    if (!navigator.geolocation) {
+      toast({
+        variant: 'destructive',
+        title: 'Geolocation not supported',
+        description: 'Your browser does not support geolocation.',
+      });
+      return;
+    }
+
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        onLocationUpdate({ lat: latitude, lng: longitude });
+        setIsLocating(false);
+        toast({
+          title: 'Location Updated',
+          description: 'Map centered to your current location.',
+        });
+      },
+      (error) => {
+        setIsLocating(false);
+        toast({
+          variant: 'destructive',
+          title: 'Location Error',
+          description: 'Unable to retrieve your location. Please check browser permissions.',
+        });
+        console.error('Geolocation error:', error);
+      }
+    );
+  };
+
 
   return (
     <div className="space-y-6">
@@ -78,8 +117,13 @@ export default function LawyerFilters({ onFilterChange }: LawyerFiltersProps) {
             <SelectItem value="bengaluru">Bengaluru</SelectItem>
           </SelectContent>
         </Select>
-        <Button variant="outline" className="w-full">
-          <MapPin className="mr-2 h-4 w-4" /> Use My Location
+        <Button variant="outline" className="w-full" onClick={handleUseMyLocation} disabled={isLocating}>
+          {isLocating ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <MapPin className="mr-2 h-4 w-4" />
+          )}
+          {isLocating ? 'Locating...' : 'Use My Location'}
         </Button>
       </div>
 

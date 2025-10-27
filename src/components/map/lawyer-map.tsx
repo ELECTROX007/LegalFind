@@ -12,6 +12,7 @@ interface LawyerMapProps {
   lawyers: Lawyer[];
   selectedLawyerId: number | null;
   onMarkerClick: (id: number | null) => void;
+  center: [number, number];
 }
 
 const createCustomIcon = (lawyer: Lawyer, isSelected: boolean) => {
@@ -36,6 +37,7 @@ export default function LawyerMap({
   lawyers,
   selectedLawyerId,
   onMarkerClick,
+  center,
 }: LawyerMapProps) {
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<L.Map | null>(null);
@@ -46,8 +48,8 @@ export default function LawyerMap({
     if (mapRef.current && !mapInstance.current) {
       // Initialize map only once
       const map = L.map(mapRef.current, {
-        center: [28.6139, 77.209],
-        zoom: 11,
+        center: center,
+        zoom: 12,
         scrollWheelZoom: true,
       });
       mapInstance.current = map;
@@ -63,14 +65,24 @@ export default function LawyerMap({
       map.addLayer(clusterGroup.current);
     }
     
+    // Cleanup on component unmount
+    const map = mapInstance.current;
     return () => {
-      // Cleanup on component unmount
-      if (mapInstance.current) {
-        mapInstance.current.remove();
+      if (map) {
+        map.remove();
         mapInstance.current = null;
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (mapInstance.current) {
+      mapInstance.current.flyTo(center, 12, {
+        animate: true,
+        duration: 1.5
+      });
+    }
+  }, [center]);
 
   useEffect(() => {
     // Handle lawyer markers

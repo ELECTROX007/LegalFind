@@ -13,12 +13,14 @@ interface LawyerMapContainerProps {
   lawyers: Lawyer[];
   selectedLawyerId: number | null;
   onMarkerClick: (id: number | null) => void;
+  center: [number, number];
 }
 
 export default function LawyerMapContainer({
   lawyers,
   selectedLawyerId,
   onMarkerClick,
+  center,
 }: LawyerMapContainerProps) {
 
   return (
@@ -26,6 +28,7 @@ export default function LawyerMapContainer({
         lawyers={lawyers}
         selectedLawyerId={selectedLawyerId}
         onMarkerClick={onMarkerClick}
+        center={center}
       />
   );
 }

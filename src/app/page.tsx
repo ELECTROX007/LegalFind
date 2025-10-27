@@ -20,6 +20,7 @@ export default function Home() {
     premium: false,
   });
   const [selectedLawyerId, setSelectedLawyerId] = useState<number | null>(null);
+  const [mapCenter, setMapCenter] = useState<[number, number]>([28.6139, 77.209]); // Default to Delhi
 
   const filteredLawyers = useMemo(() => {
     return allLawyers.filter((lawyer) => {
@@ -52,6 +53,10 @@ export default function Home() {
   const handleMouseOverLawyer = (lawyerId: number | null) => {
     setSelectedLawyerId(lawyerId);
   };
+  
+  const handleLocationUpdate = (coords: { lat: number; lng: number }) => {
+    setMapCenter([coords.lat, coords.lng]);
+  };
 
   return (
     <div className="flex flex-col h-screen bg-background font-body">
@@ -81,7 +86,10 @@ export default function Home() {
         <div className="flex-1 grid md:grid-cols-[minmax(400px,25%)_1fr] overflow-hidden">
           <aside className="border-r flex flex-col h-full bg-card">
             <div className="p-4">
-              <LawyerFilters onFilterChange={setFilters} />
+              <LawyerFilters 
+                onFilterChange={setFilters} 
+                onLocationUpdate={handleLocationUpdate}
+              />
             </div>
             <Separator />
             <div className="flex-1 overflow-y-auto">
@@ -97,6 +105,7 @@ export default function Home() {
               lawyers={filteredLawyers}
               selectedLawyerId={selectedLawyerId}
               onMarkerClick={setSelectedLawyerId}
+              center={mapCenter}
             />
           </section>
         </div>
