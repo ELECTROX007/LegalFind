@@ -46,7 +46,7 @@ export const lawyers: Lawyer[] = [
     experience: 12,
     verified: true,
     premium: false,
-    location: { lat: 28.5983, lng: 77.2919 }, // Noida
+    location: { lat: 28.6692, lng: 77.4538 }, // Ghaziabad
     city: 'New Delhi',
     address: '456 Tis Hazari Courts Complex, Delhi, 110054',
     bio: 'Rohan Gupta is a distinguished criminal defense attorney known for his sharp litigation skills and unwavering commitment to justice. He has handled numerous high-profile cases.',
@@ -117,5 +117,37 @@ export const lawyers: Lawyer[] = [
     languages: ['English', 'Hindi'],
     courts: ['City Civil Court, Bengaluru'],
     contact: { phone: '+91 66554 43322', email: 'amit.desai@example.com' },
+  },
+   {
+    id: 7,
+    name: 'Meera Krishnan',
+    avatarUrl: 'https://picsum.photos/seed/lawyer7/200/200',
+    specializations: ['Immigration Law', 'Civil Law'],
+    experience: 6,
+    verified: true,
+    premium: false,
+    location: { lat: 19.0760, lng: 72.9986 }, // Vashi, Navi Mumbai
+    city: 'Mumbai',
+    address: '404 Vashi Plaza, Navi Mumbai, 400703',
+    bio: 'Meera Krishnan is an expert in immigration law, helping individuals and families navigate the complexities of visas and citizenship. She also practices civil law.',
+    languages: ['English', 'Hindi', 'Tamil'],
+    courts: ['Bombay High Court', 'Thane District Court'],
+    contact: { phone: '+91 55443 32211', email: 'meera.krishnan@example.com' },
+  },
+  {
+    id: 8,
+    name: 'Sameer Khan',
+    avatarUrl: 'https://picsum.photos/seed/lawyer8/200/200',
+    specializations: ['Criminal Law', 'Cyber Law'],
+    experience: 9,
+    verified: true,
+    premium: true,
+    location: { lat: 19.0500, lng: 73.0765 }, // Kharghar, Navi Mumbai
+    city: 'Mumbai',
+    address: '505, The Corporate Park, Kharghar, Navi Mumbai, 410210',
+    bio: 'Sameer Khan is a dynamic lawyer with expertise in both criminal defense and the evolving landscape of cyber law, defending clients in a range of complex cases.',
+    languages: ['English', 'Hindi', 'Urdu'],
+    courts: ['Bombay High Court', 'Panvel City Court'],
+    contact: { phone: '+91 44332 21100', email: 'sameer.khan@example.com' },
   },
 ];
