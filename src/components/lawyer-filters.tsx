@@ -98,7 +98,6 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
           title: 'Location Error',
           description: description,
         });
-        console.error('Geolocation error:', error);
       },
       positionOptions
     );
