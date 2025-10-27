@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
@@ -36,6 +36,7 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
   });
   const [isLocating, setIsLocating] = useState(false);
   const { toast } = useToast();
+  const watchIdRef = useRef<number | null>(null);
 
   useEffect(() => {
     onFilterChange(filters);
@@ -59,6 +60,14 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
     });
   };
 
+  const stopWatchingLocation = () => {
+    if (watchIdRef.current !== null) {
+      navigator.geolocation.clearWatch(watchIdRef.current);
+      watchIdRef.current = null;
+    }
+    setIsLocating(false);
+  }
+
   const handleUseMyLocation = () => {
     if (!navigator.geolocation) {
       toast({
@@ -73,33 +82,25 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
     
     const positionOptions: PositionOptions = {
       enableHighAccuracy: true,
-      timeout: 20000, // Increased timeout to 20s
+      timeout: 20000, 
       maximumAge: 0,
     };
 
-    let watchId: number | null = null;
+    let locationFound = false;
 
     const successCallback = (position: GeolocationPosition) => {
-        // Once we have a location, stop watching
-        if (watchId !== null) {
-            navigator.geolocation.clearWatch(watchId);
-        }
-        
+        locationFound = true;
         const { latitude, longitude } = position.coords;
         onLocationUpdate({ lat: latitude, lng: longitude });
-        setIsLocating(false);
         toast({
           title: 'Location Updated',
           description: 'Map centered to your current location.',
         });
+        stopWatchingLocation();
     };
 
     const errorCallback = (error: GeolocationPositionError) => {
-        if (watchId !== null) {
-            navigator.geolocation.clearWatch(watchId);
-        }
-        
-        setIsLocating(false);
+        stopWatchingLocation();
         let description = 'Unable to retrieve your location. Please check browser permissions.';
         if (error.code === error.TIMEOUT) {
           description = 'Could not get your location in time. Your device may be unable to get a satellite fix.';
@@ -114,7 +115,14 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
         });
     };
     
-    watchId = navigator.geolocation.watchPosition(successCallback, errorCallback, positionOptions);
+    watchIdRef.current = navigator.geolocation.watchPosition(successCallback, errorCallback, positionOptions);
+
+    // Stop watching after a timeout if no location is found
+    setTimeout(() => {
+        if (!locationFound) {
+            errorCallback({ code: 3, message: 'Timeout expired', PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 });
+        }
+    }, positionOptions.timeout);
   };
 
 
