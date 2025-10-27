@@ -1,3 +1,106 @@
+"use client";
+
+import React, { useState, useMemo } from 'react';
+import { lawyers as allLawyers } from '@/lib/data';
+import type { Lawyer } from '@/lib/types';
+import Header from '@/components/header';
+import LawyerFilters from '@/components/lawyer-filters';
+import LawyerList from '@/components/lawyer-list';
+import LawyerMapContainer from '@/components/map/lawyer-map-container';
+import { Separator } from '@/components/ui/separator';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Search } from 'lucide-react';
+
 export default function Home() {
-  return <></>;
+  const [filters, setFilters] = useState<any>({
+    specializations: [],
+    experience: 'all',
+    verified: false,
+    premium: false,
+  });
+  const [selectedLawyerId, setSelectedLawyerId] = useState<number | null>(null);
+
+  const filteredLawyers = useMemo(() => {
+    return allLawyers.filter((lawyer) => {
+      if (filters.verified && !lawyer.verified) return false;
+      if (filters.premium && !lawyer.premium) return false;
+      if (
+        filters.experience !== 'all' &&
+        lawyer.experience < parseInt(filters.experience.split('+')[0], 10)
+      ) {
+        // This is a simplified logic. e.g. 6-10 should be handled as a range.
+        const exp = filters.experience.split('-').map(Number);
+        if(exp.length > 1) {
+            if (lawyer.experience < exp[0] || lawyer.experience > exp[1]) return false;
+        } else {
+             if (lawyer.experience < parseInt(filters.experience, 10)) return false;
+        }
+      }
+      if (
+        filters.specializations.length > 0 &&
+        !filters.specializations.some((spec: string) =>
+          lawyer.specializations.includes(spec)
+        )
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [filters]);
+
+  const handleMouseOverLawyer = (lawyerId: number | null) => {
+    setSelectedLawyerId(lawyerId);
+  };
+
+  return (
+    <div className="flex flex-col h-screen bg-background font-body">
+      <Header />
+      <main className="flex-1 flex flex-col">
+        <section className="bg-card border-b py-8 px-4 text-center">
+          <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary">
+            Find Your Legal Advocate
+          </h1>
+          <p className="text-muted-foreground mt-3 max-w-2xl mx-auto">
+            Your trusted platform to connect with verified legal professionals across India.
+          </p>
+          <div className="max-w-xl mx-auto mt-6">
+            <div className="relative">
+              <Input
+                placeholder="Search by court, city, or practice area..."
+                className="pl-10 h-12 text-base"
+              />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+              <Button className="absolute right-1 top-1/2 -translate-y-1/2 h-10">
+                Search
+              </Button>
+            </div>
+          </div>
+        </section>
+
+        <div className="flex-1 grid md:grid-cols-[minmax(400px,25%)_1fr] overflow-hidden">
+          <aside className="border-r flex flex-col h-full bg-card">
+            <div className="p-4">
+              <LawyerFilters onFilterChange={setFilters} />
+            </div>
+            <Separator />
+            <div className="flex-1 overflow-y-auto">
+              <LawyerList
+                lawyers={filteredLawyers}
+                onMouseOverLawyer={handleMouseOverLawyer}
+              />
+            </div>
+          </aside>
+
+          <section className="h-full overflow-hidden relative">
+            <LawyerMapContainer
+              lawyers={filteredLawyers}
+              selectedLawyerId={selectedLawyerId}
+              onMarkerClick={setSelectedLawyerId}
+            />
+          </section>
+        </div>
+      </main>
+    </div>
+  );
 }
