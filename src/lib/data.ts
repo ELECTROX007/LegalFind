@@ -30,7 +30,7 @@ export const lawyers: Lawyer[] = [
     experience: 8,
     verified: true,
     premium: true,
-    location: { lat: 28.6139, lng: 77.209 },
+    location: { lat: 28.6358, lng: 77.2244 }, // Connaught Place
     city: 'New Delhi',
     address: '123 Connaught Place, New Delhi, 110001',
     bio: 'Priya Sharma is a seasoned corporate lawyer with a focus on mergers and acquisitions. She has a proven track record of successfully navigating complex legal landscapes for multinational corporations.',
@@ -46,7 +46,7 @@ export const lawyers: Lawyer[] = [
     experience: 12,
     verified: true,
     premium: false,
-    location: { lat: 28.6315, lng: 77.2167 },
+    location: { lat: 28.5983, lng: 77.2919 }, // Noida
     city: 'New Delhi',
     address: '456 Tis Hazari Courts Complex, Delhi, 110054',
     bio: 'Rohan Gupta is a distinguished criminal defense attorney known for his sharp litigation skills and unwavering commitment to justice. He has handled numerous high-profile cases.',
@@ -62,7 +62,7 @@ export const lawyers: Lawyer[] = [
     experience: 5,
     verified: true,
     premium: true,
-    location: { lat: 28.5421, lng: 77.2199 },
+    location: { lat: 28.4595, lng: 77.0266 }, // Gurgaon
     city: 'New Delhi',
     address: '789 Saket District Court, New Delhi, 110017',
     bio: 'Anjali Singh specializes in family law, offering compassionate and expert legal counsel in matters of divorce, child custody, and inheritance. She is dedicated to finding amicable solutions for her clients.',
