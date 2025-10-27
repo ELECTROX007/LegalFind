@@ -73,7 +73,7 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
     
     const positionOptions: PositionOptions = {
       enableHighAccuracy: true,
-      timeout: 5000,
+      timeout: 10000,
       maximumAge: 0,
     };
 
@@ -89,10 +89,14 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
       },
       (error) => {
         setIsLocating(false);
+        let description = 'Unable to retrieve your location. Please check browser permissions.';
+        if (error.code === error.TIMEOUT) {
+          description = 'Could not get your location in time. Please try again.';
+        }
         toast({
           variant: 'destructive',
           title: 'Location Error',
-          description: 'Unable to retrieve your location. Please check browser permissions.',
+          description: description,
         });
         console.error('Geolocation error:', error);
       },
