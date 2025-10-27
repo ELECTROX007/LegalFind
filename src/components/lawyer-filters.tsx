@@ -73,12 +73,18 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
     
     const positionOptions: PositionOptions = {
       enableHighAccuracy: true,
-      timeout: 10000,
+      timeout: 20000, // Increased timeout to 20s
       maximumAge: 0,
     };
 
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
+    let watchId: number | null = null;
+
+    const successCallback = (position: GeolocationPosition) => {
+        // Once we have a location, stop watching
+        if (watchId !== null) {
+            navigator.geolocation.clearWatch(watchId);
+        }
+        
         const { latitude, longitude } = position.coords;
         onLocationUpdate({ lat: latitude, lng: longitude });
         setIsLocating(false);
@@ -86,21 +92,29 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
           title: 'Location Updated',
           description: 'Map centered to your current location.',
         });
-      },
-      (error) => {
+    };
+
+    const errorCallback = (error: GeolocationPositionError) => {
+        if (watchId !== null) {
+            navigator.geolocation.clearWatch(watchId);
+        }
+        
         setIsLocating(false);
         let description = 'Unable to retrieve your location. Please check browser permissions.';
         if (error.code === error.TIMEOUT) {
-          description = 'Could not get your location in time. Please try again.';
+          description = 'Could not get your location in time. Your device may be unable to get a satellite fix.';
+        } else if (error.code === error.PERMISSION_DENIED) {
+            description = 'Location permission denied. Please enable it in your browser settings.';
         }
+        
         toast({
           variant: 'destructive',
           title: 'Location Error',
           description: description,
         });
-      },
-      positionOptions
-    );
+    };
+    
+    watchId = navigator.geolocation.watchPosition(successCallback, errorCallback, positionOptions);
   };
 
 
