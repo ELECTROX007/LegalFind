@@ -4,9 +4,10 @@ import LawyerCard from './lawyer-card';
 interface LawyerListProps {
   lawyers: Lawyer[];
   onMouseOverLawyer: (id: number | null) => void;
+  userLocation: [number, number] | null;
 }
 
-export default function LawyerList({ lawyers, onMouseOverLawyer }: LawyerListProps) {
+export default function LawyerList({ lawyers, onMouseOverLawyer, userLocation }: LawyerListProps) {
   return (
     <div className="p-4 space-y-4">
       {lawyers.length > 0 ? (
@@ -16,7 +17,7 @@ export default function LawyerList({ lawyers, onMouseOverLawyer }: LawyerListPro
             onMouseEnter={() => onMouseOverLawyer(lawyer.id)}
             onMouseLeave={() => onMouseOverLawyer(null)}
           >
-            <LawyerCard lawyer={lawyer} />
+            <LawyerCard lawyer={lawyer} userLocation={userLocation} />
           </div>
         ))
       ) : (

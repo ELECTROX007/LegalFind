@@ -113,6 +113,7 @@ export default function Home() {
               <LawyerList
                 lawyers={filteredLawyers}
                 onMouseOverLawyer={handleMouseOverLawyer}
+                userLocation={userLocation}
               />
             </div>
           </aside>

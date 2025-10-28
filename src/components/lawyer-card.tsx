@@ -4,16 +4,28 @@ import type { Lawyer } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Star, ShieldCheck, Briefcase } from 'lucide-react';
+import { Star, ShieldCheck, Briefcase, Navigation } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { calculateDistance } from '@/lib/utils';
 
 interface LawyerCardProps {
   lawyer: Lawyer;
+  userLocation: [number, number] | null;
 }
 
-export default function LawyerCard({ lawyer }: LawyerCardProps) {
+export default function LawyerCard({ lawyer, userLocation }: LawyerCardProps) {
   const image = PlaceHolderImages.find(p => p.id === `lawyer-${lawyer.id}`);
   const avatarUrl = image ? image.imageUrl : lawyer.avatarUrl;
+  
+  const distance = userLocation ? calculateDistance(userLocation[0], userLocation[1], lawyer.location.lat, lawyer.location.lng) : null;
+
+  const handleGetDirections = () => {
+    if (userLocation) {
+      const url = `https://www.google.com/maps/dir/?api=1&origin=${userLocation[0]},${userLocation[1]}&destination=${lawyer.location.lat},${lawyer.location.lng}`;
+      window.open(url, '_blank');
+    }
+  };
+
 
   return (
     <div className="bg-card p-4 rounded-lg border transition-all duration-300 hover:shadow-md hover:border-primary/50">
@@ -52,6 +64,12 @@ export default function LawyerCard({ lawyer }: LawyerCardProps) {
               <Briefcase className="h-4 w-4 text-primary" />
               <span>{lawyer.experience} years experience</span>
             </div>
+             {distance !== null && (
+              <div className="flex items-center gap-1.5">
+                <Navigation className="h-4 w-4 text-primary" />
+                <span>{distance.toFixed(1)} km away</span>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -59,7 +77,14 @@ export default function LawyerCard({ lawyer }: LawyerCardProps) {
         <Button asChild className="w-full" variant="outline">
           <Link href={`/lawyers/${lawyer.id}`}>View Profile</Link>
         </Button>
-        <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">Book Consultation</Button>
+        {userLocation ? (
+          <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" onClick={handleGetDirections}>
+             <Navigation className="mr-2 h-4 w-4" />
+            Get Directions
+          </Button>
+        ) : (
+          <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">Book Consultation</Button>
+        )}
       </div>
     </div>
   );
