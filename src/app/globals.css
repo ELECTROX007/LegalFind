@@ -69,10 +69,13 @@
     -ms-user-select: none; /* IE 10 and IE 11 */
     user-select: none; /* Standard syntax */
   }
-  .resizer:active, body[style*='col-resize'] * {
+  body.resizing, body.resizing * {
+    cursor: col-resize !important;
     user-select: none;
     -webkit-user-select: none;
     -moz-user-select: none;
     -ms-user-select: none;
   }
 }
+
+    

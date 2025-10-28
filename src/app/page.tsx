@@ -31,6 +31,8 @@ export default function Home() {
   
   const [sidebarWidth, setSidebarWidth] = useState(400);
   const isResizing = useRef(false);
+  const sidebarRef = useRef<HTMLDivElement>(null);
+
 
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -39,21 +41,23 @@ export default function Home() {
   };
 
   const handleMouseUp = useCallback(() => {
-    isResizing.current = false;
-    document.body.style.cursor = 'default';
+    if (isResizing.current) {
+        isResizing.current = false;
+        document.body.style.cursor = 'default';
+    }
   }, []);
 
   const handleMouseMove = useCallback((e: MouseEvent) => {
-    if (isResizing.current) {
-      // Adjust width, with constraints
-      const newWidth = Math.max(320, Math.min(e.clientX, 600));
-      setSidebarWidth(newWidth);
+    if (isResizing.current && sidebarRef.current) {
+      const newWidth = e.clientX - sidebarRef.current.getBoundingClientRect().left;
+      const constrainedWidth = Math.max(320, Math.min(newWidth, window.innerWidth - 320));
+      setSidebarWidth(constrainedWidth);
     }
   }, []);
   
   useEffect(() => {
-    if (isDesktop) {
-        setSidebarWidth(window.innerWidth / 2);
+    if (isDesktop && sidebarWidth === 400) { // Only set default on initial desktop view
+        setSidebarWidth(window.innerWidth / 2.5);
     }
   }, [isDesktop]);
 
@@ -140,9 +144,9 @@ export default function Home() {
 
         <div 
           className="flex-1 grid overflow-hidden"
-          style={{ gridTemplateColumns: isDesktop ? `${sidebarWidth}px 5px 1fr` : '1fr' }}
+          style={{ gridTemplateColumns: isDesktop ? `${sidebarWidth}px 1fr` : '1fr' }}
         >
-          <aside className={ `border-r flex-col h-full bg-card ${isDesktop || viewMode === 'list' ? 'flex' : 'hidden'}` }>
+          <aside ref={sidebarRef} className={ `border-r flex-col h-full bg-card relative ${isDesktop || viewMode === 'list' ? 'flex' : 'hidden'}` }>
             <div className="p-4">
               <LawyerFilters 
                 onFilterChange={setFilters} 
@@ -157,16 +161,14 @@ export default function Home() {
                 userLocation={userLocation}
               />
             </div>
+            {isDesktop && (
+                <div
+                className="w-[8px] cursor-col-resize bg-transparent hover:bg-primary/20 transition-colors absolute top-0 right-0 h-full resizer"
+                onMouseDown={handleMouseDown}
+                />
+            )}
           </aside>
           
-          {isDesktop && (
-            <div
-              className="w-[5px] cursor-col-resize bg-border hover:bg-primary transition-colors resizer"
-              onMouseDown={handleMouseDown}
-            />
-          )}
-
-
           <section className={ `overflow-hidden relative ${isDesktop || viewMode === 'map' ? 'block' : 'hidden'}` }>
              <div className="w-full h-full">
                 <LawyerMapContainer
@@ -196,3 +198,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
