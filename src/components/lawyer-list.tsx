@@ -9,7 +9,7 @@ interface LawyerListProps {
 
 export default function LawyerList({ lawyers, onMouseOverLawyer, userLocation }: LawyerListProps) {
   return (
-    <div className="p-4 space-y-4">
+    <div className="p-4 space-y-4 bg-background">
       {lawyers.length > 0 ? (
         lawyers.map((lawyer) => (
           <div
@@ -21,9 +21,9 @@ export default function LawyerList({ lawyers, onMouseOverLawyer, userLocation }:
           </div>
         ))
       ) : (
-        <div className="text-center text-muted-foreground py-10">
-          <p>No lawyers found.</p>
-          <p className="text-sm">Try adjusting your filters.</p>
+        <div className="text-center text-muted-foreground py-10 h-full flex flex-col items-center justify-center">
+          <p className="font-semibold">No lawyers found.</p>
+          <p className="text-sm mt-1">Try adjusting your filters for a wider search.</p>
         </div>
       )}
     </div>

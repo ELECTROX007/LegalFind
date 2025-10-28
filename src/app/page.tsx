@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { lawyers as allLawyers } from '@/lib/data';
 import type { Lawyer } from '@/lib/types';
 import Header from '@/components/header';
@@ -8,10 +8,10 @@ import LawyerFilters from '@/components/lawyer-filters';
 import LawyerList from '@/components/lawyer-list';
 import LawyerMapContainer from '@/components/map/lawyer-map-container';
 import { Separator } from '@/components/ui/separator';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, List, Map } from 'lucide-react';
+import { List, Map } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/use-media-query';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type ViewMode = 'list' | 'map';
 
@@ -25,36 +25,12 @@ export default function Home() {
   const [mapCenter, setMapCenter] = useState<[number, number]>([28.6139, 77.209]); // Default to Delhi
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('list');
+  const [isClient, setIsClient] = useState(false);
 
   const isDesktop = useMediaQuery('(min-width: 768px)');
   
-  const [sidebarWidth, setSidebarWidth] = useState(400);
-  const isResizing = useRef(false);
-  const sidebarRef = useRef<HTMLDivElement>(null);
-
-
-  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    isResizing.current = true;
-    document.body.classList.add('resizing');
-  };
-
-  const handleMouseUp = useCallback(() => {
-    if (isResizing.current) {
-        isResizing.current = false;
-        document.body.classList.remove('resizing');
-    }
-  }, []);
-
-  const handleMouseMove = useCallback((e: MouseEvent) => {
-    if (isResizing.current && sidebarRef.current) {
-      const newWidth = e.clientX;
-      const constrainedWidth = Math.max(320, Math.min(newWidth, window.innerWidth - 320));
-      setSidebarWidth(constrainedWidth);
-    }
-  }, []);
-
   useEffect(() => {
+    setIsClient(true);
     // Attempt to get user's location on initial load
     navigator.geolocation.getCurrentPosition(
       (position) => {
@@ -64,27 +40,12 @@ export default function Home() {
       },
       () => {
         // Fallback to default if permission is denied or fails
+        console.log("Failed to get user location, defaulting to Delhi.");
         setMapCenter([28.6139, 77.209]);
       },
       { timeout: 5000 }
     );
   }, []);
-  
-  useEffect(() => {
-    if (isDesktop && sidebarWidth === 400) { // Only set default on initial desktop view
-        setSidebarWidth(window.innerWidth / 2.5);
-    }
-  }, [isDesktop]);
-
-  useEffect(() => {
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
-    };
-  }, [handleMouseMove, handleMouseUp]);
-
 
   const filteredLawyers = useMemo(() => {
     return allLawyers.filter((lawyer) => {
@@ -120,83 +81,86 @@ export default function Home() {
     }
   };
 
-  return (
-    <div className="flex flex-col h-screen bg-background font-body">
-      <Header />
-      <main className="flex-1 flex flex-col">
-        <section className="bg-card border-b py-8 px-4 text-center">
-          <h1 className="text-4xl md:text-5xl font-bold font-headline text-primary">
-            Find Your Legal Advocate
-          </h1>
-          <p className="text-muted-foreground mt-3 max-w-2xl mx-auto">
-            Your trusted platform to connect with verified legal professionals across India.
-          </p>
-          <div className="max-w-xl mx-auto mt-6">
-            <div className="relative">
-              <Input
-                placeholder="Search by court, city, or practice area..."
-                className="pl-10 h-12 text-base"
-              />
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-              <Button className="absolute right-1 top-1/2 -translate-y-1/2 h-10">
-                Search
-              </Button>
-            </div>
-          </div>
-        </section>
+  const activeTab = isDesktop ? 'listAndMap' : viewMode;
 
-        <div 
-          className="flex-1 grid overflow-hidden"
-          style={{ gridTemplateColumns: isDesktop ? `${sidebarWidth}px 1fr` : '1fr' }}
-        >
-          <aside ref={sidebarRef} className={ `border-r flex-col h-full bg-card relative ${isDesktop || viewMode === 'list' ? 'flex' : 'hidden'}` }>
-            <div className="p-4">
-              <LawyerFilters 
-                onFilterChange={setFilters} 
-                onLocationUpdate={handleLocationUpdate}
-              />
-            </div>
-            <Separator />
-            <div className="flex-1 overflow-y-auto">
-              <LawyerList
-                lawyers={filteredLawyers}
-                onMouseOverLawyer={handleMouseOverLawyer}
-                userLocation={userLocation}
-              />
-            </div>
-            {isDesktop && (
-                <div
-                className="w-[8px] cursor-col-resize bg-transparent hover:bg-primary/20 transition-colors absolute top-0 right-0 h-full resizer"
-                onMouseDown={handleMouseDown}
-                />
+  return (
+    <div className="flex flex-col h-screen bg-background font-body overflow-hidden">
+      <Header />
+      <main className="flex-1 flex overflow-hidden">
+        <aside className="w-full md:w-[400px] border-r flex flex-col h-full bg-card">
+          <div className="p-4 flex-shrink-0">
+             <h2 className="text-2xl font-bold font-headline text-primary">Find a Lawyer</h2>
+             <p className="text-sm text-muted-foreground mt-1">
+                Filter by location, specialization, and more.
+             </p>
+          </div>
+          <Separator />
+          <div className="flex-1 overflow-y-auto">
+            <LawyerFilters 
+              onFilterChange={setFilters} 
+              onLocationUpdate={handleLocationUpdate}
+            />
+          </div>
+        </aside>
+
+        <div className="flex-1 flex flex-col overflow-hidden">
+            {isDesktop ? (
+                <div className="flex-1 grid grid-cols-2 overflow-hidden">
+                     <section className="flex flex-col h-full">
+                        <div className="p-4 border-b">
+                            <h3 className="font-semibold">{filteredLawyers.length} Lawyers Found</h3>
+                        </div>
+                        <div className="flex-1 overflow-y-auto">
+                           <LawyerList
+                                lawyers={filteredLawyers}
+                                onMouseOverLawyer={handleMouseOverLawyer}
+                                userLocation={userLocation}
+                            />
+                        </div>
+                    </section>
+                    <section className="overflow-hidden relative border-l">
+                        <LawyerMapContainer
+                            lawyers={filteredLawyers}
+                            selectedLawyerId={selectedLawyerId}
+                            onMarkerClick={setSelectedLawyerId}
+                            center={mapCenter}
+                            userLocation={userLocation}
+                            isMapViewVisible={true}
+                        />
+                    </section>
+                </div>
+            ) : (
+                <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as ViewMode)} className="flex-1 flex flex-col overflow-hidden">
+                    <TabsList className="m-2">
+                        <TabsTrigger value="list" className="w-full">
+                            <List className="mr-2 h-4 w-4" />
+                            List ({filteredLawyers.length})
+                        </TabsTrigger>
+                        <TabsTrigger value="map" className="w-full">
+                             <Map className="mr-2 h-4 w-4" />
+                            Map
+                        </TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="list" className="flex-1 overflow-y-auto focus-visible:ring-0">
+                        <LawyerList
+                            lawyers={filteredLawyers}
+                            onMouseOverLawyer={handleMouseOverLawyer}
+                            userLocation={userLocation}
+                        />
+                    </TabsContent>
+                    <TabsContent value="map" className="flex-1 overflow-hidden focus-visible:ring-0">
+                         <LawyerMapContainer
+                            lawyers={filteredLawyers}
+                            selectedLawyerId={selectedLawyerId}
+                            onMarkerClick={setSelectedLawyerId}
+                            center={mapCenter}
+                            userLocation={userLocation}
+                            isMapViewVisible={viewMode === 'map'}
+                        />
+                    </TabsContent>
+                </Tabs>
             )}
-          </aside>
-          
-          <section className={ `overflow-hidden relative ${isDesktop || viewMode === 'map' ? 'block' : 'hidden'}` }>
-             <div className="w-full h-full">
-                <LawyerMapContainer
-                  lawyers={filteredLawyers}
-                  selectedLawyerId={selectedLawyerId}
-                  onMarkerClick={setSelectedLawyerId}
-                  center={mapCenter}
-                  userLocation={userLocation}
-                  isMapViewVisible={isDesktop || viewMode === 'map'}
-                />
-              </div>
-          </section>
         </div>
-        
-        {!isDesktop && (
-            <div className="fixed bottom-4 right-4 z-[1000] flex flex-col gap-2">
-                <Button 
-                    size="icon" 
-                    className="rounded-full h-14 w-14 shadow-lg"
-                    onClick={() => setViewMode(viewMode === 'list' ? 'map' : 'list')}
-                >
-                    {viewMode === 'list' ? <Map /> : <List />}
-                </Button>
-            </div>
-        )}
       </main>
     </div>
   );

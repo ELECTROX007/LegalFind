@@ -4,6 +4,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Search } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -127,8 +129,16 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
 
 
   return (
-    <div className="space-y-6">
-      <Accordion type="multiple" defaultValue={['location', 'specialization']} className="w-full space-y-4">
+    <div className="p-4 space-y-6">
+        <div className="relative">
+            <Input
+            placeholder="Search by name, court, city..."
+            className="pl-10 h-11 text-base"
+            />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+        </div>
+
+      <Accordion type="multiple" defaultValue={['location', 'specialization', 'status']} className="w-full space-y-2">
         <AccordionItem value="location" className="border-b-0">
           <AccordionTrigger className="text-lg font-semibold font-headline py-0">Location</AccordionTrigger>
           <AccordionContent className="pt-4 space-y-4">
@@ -158,7 +168,7 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
               ) : (
                 <MapPin className="mr-2 h-4 w-4" />
               )}
-              {isLocating ? 'Locating...' : 'Use My Location'}
+              {isLocating ? 'Locating...' : 'Use My Current Location'}
             </Button>
           </AccordionContent>
         </AccordionItem>
@@ -183,14 +193,14 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
         
         <AccordionItem value="status" className="border-b-0">
             <AccordionTrigger className="text-lg font-semibold font-headline py-0">Status</AccordionTrigger>
-            <AccordionContent className="pt-4 space-y-2">
+            <AccordionContent className="pt-4 space-y-3">
                 <div className="flex items-center space-x-2">
                 <Checkbox
                     id="verified"
                     checked={filters.verified}
                     onCheckedChange={(checked) => setFilters(prev => ({ ...prev, verified: !!checked }))}
                 />
-                <Label htmlFor="verified">Verified Lawyers Only</Label>
+                <Label htmlFor="verified" className="font-normal">Verified Lawyers Only</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                 <Checkbox
@@ -198,7 +208,7 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
                     checked={filters.premium}
                     onCheckedChange={(checked) => setFilters(prev => ({ ...prev, premium: !!checked }))}
                 />
-                <Label htmlFor="premium">Premium Members</Label>
+                <Label htmlFor="premium" className="font-normal">Premium Members</Label>
                 </div>
             </AccordionContent>
         </AccordionItem>
@@ -207,7 +217,7 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
 
       <div className="flex gap-2 pt-4">
         <Button onClick={() => onFilterChange(filters)} className="w-full">Apply Filters</Button>
-        <Button variant="outline" onClick={handleClearFilters} className="w-full">Clear Filters</Button>
+        <Button variant="outline" onClick={handleClearFilters} className="w-full">Clear All</Button>
       </div>
     </div>
   );
