@@ -130,7 +130,7 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
 
   return (
     <div className="space-y-6">
-      <Accordion type="multiple" collapsible defaultValue={['location', 'specialization']} className="w-full space-y-4">
+      <Accordion type="multiple" defaultValue={['location', 'specialization']} className="w-full space-y-4">
         <AccordionItem value="location" className="border-b-0">
           <AccordionTrigger className="text-lg font-semibold font-headline py-0">Location</AccordionTrigger>
           <AccordionContent className="pt-4 space-y-4">
