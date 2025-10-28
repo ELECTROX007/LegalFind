@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Star, ShieldCheck, Briefcase, Navigation } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { calculateDistance } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 
 interface LawyerCardProps {
   lawyer: Lawyer;
@@ -64,12 +65,6 @@ export default function LawyerCard({ lawyer, userLocation }: LawyerCardProps) {
               <Briefcase className="h-4 w-4 text-primary" />
               <span>{lawyer.experience} years experience</span>
             </div>
-             {distance !== null && (
-              <div className="flex items-center gap-1.5">
-                <Navigation className="h-4 w-4 text-primary" />
-                <span>{distance.toFixed(1)} km away</span>
-              </div>
-            )}
           </div>
         </div>
       </div>
@@ -77,11 +72,19 @@ export default function LawyerCard({ lawyer, userLocation }: LawyerCardProps) {
         <Button asChild className="w-full" variant="outline">
           <Link href={`/lawyers/${lawyer.id}`}>View Profile</Link>
         </Button>
-        {userLocation ? (
-          <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground" onClick={handleGetDirections}>
-             <Navigation className="mr-2 h-4 w-4" />
-            Get Directions
-          </Button>
+        {userLocation && distance !== null ? (
+            <>
+                <div className={cn(
+                    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+                    "border border-input bg-background h-10 px-4 py-2"
+                )}>
+                    <Navigation className="h-4 w-4" />
+                    {distance.toFixed(1)} km
+                </div>
+                <Button className="flex-grow bg-accent hover:bg-accent/90 text-accent-foreground" onClick={handleGetDirections}>
+                    Get Directions
+                </Button>
+            </>
         ) : (
           <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">Book Consultation</Button>
         )}
