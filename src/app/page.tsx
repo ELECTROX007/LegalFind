@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { lawyers as allLawyers } from '@/lib/data';
 import type { Lawyer } from '@/lib/types';
 import Header from '@/components/header';
@@ -28,6 +28,38 @@ export default function Home() {
   const [viewMode, setViewMode] = useState<ViewMode>('list');
 
   const isDesktop = useMediaQuery('(min-width: 768px)');
+  
+  const [sidebarWidth, setSidebarWidth] = useState(400);
+  const isResizing = useRef(false);
+
+  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    isResizing.current = true;
+    document.body.style.cursor = 'col-resize';
+  };
+
+  const handleMouseUp = useCallback(() => {
+    isResizing.current = false;
+    document.body.style.cursor = 'default';
+  }, []);
+
+  const handleMouseMove = useCallback((e: MouseEvent) => {
+    if (isResizing.current) {
+      // Adjust width, with constraints
+      const newWidth = Math.max(320, Math.min(e.clientX, 600));
+      setSidebarWidth(newWidth);
+    }
+  }, []);
+  
+  useEffect(() => {
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
+    return () => {
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, [handleMouseMove, handleMouseUp]);
+
 
   const filteredLawyers = useMemo(() => {
     return allLawyers.filter((lawyer) => {
@@ -100,7 +132,10 @@ export default function Home() {
           </div>
         </section>
 
-        <div className="flex-1 grid md:grid-cols-[minmax(400px,25%)_1fr] overflow-hidden">
+        <div 
+          className="flex-1 grid overflow-hidden"
+          style={{ gridTemplateColumns: isDesktop ? `${sidebarWidth}px 5px 1fr` : '1fr' }}
+        >
           <aside className={ `border-r flex-col h-full bg-card ${isDesktop || viewMode === 'list' ? 'flex' : 'hidden'}` }>
             <div className="p-4">
               <LawyerFilters 
@@ -117,6 +152,14 @@ export default function Home() {
               />
             </div>
           </aside>
+          
+          {isDesktop && (
+            <div
+              className="w-[5px] cursor-col-resize bg-border hover:bg-primary transition-colors resizer"
+              onMouseDown={handleMouseDown}
+            />
+          )}
+
 
           <section className={ `overflow-hidden relative p-4 ${isDesktop || viewMode === 'map' ? 'block' : 'hidden'}` }>
              <div className="w-full h-full aspect-square relative mx-auto max-h-[calc(100vh-200px)]">
