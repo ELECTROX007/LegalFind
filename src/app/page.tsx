@@ -86,7 +86,7 @@ export default function Home() {
   return (
     <div className="flex flex-col h-screen bg-background font-body overflow-hidden">
       <Header />
-      <main className="flex-1 flex overflow-hidden">
+      <main className="flex-1 flex flex-row overflow-hidden">
         <aside className="w-full md:w-[400px] border-r flex flex-col h-full bg-card">
           <div className="p-4 flex-shrink-0">
              <h2 className="text-2xl font-bold font-headline text-primary">Find a Lawyer</h2>
@@ -106,8 +106,8 @@ export default function Home() {
         <div className="flex-1 flex flex-col overflow-hidden">
             {isDesktop ? (
                 <div className="flex-1 grid grid-cols-2 overflow-hidden">
-                     <section className="flex flex-col h-full">
-                        <div className="p-4 border-b">
+                     <section className="flex flex-col h-full overflow-hidden">
+                        <div className="p-4 border-b flex-shrink-0">
                             <h3 className="font-semibold">{filteredLawyers.length} Lawyers Found</h3>
                         </div>
                         <div className="flex-1 overflow-y-auto">
