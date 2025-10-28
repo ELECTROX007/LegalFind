@@ -52,6 +52,12 @@ export default function Home() {
   }, []);
   
   useEffect(() => {
+    if (isDesktop) {
+        setSidebarWidth(window.innerWidth / 2);
+    }
+  }, [isDesktop]);
+
+  useEffect(() => {
     window.addEventListener('mousemove', handleMouseMove);
     window.addEventListener('mouseup', handleMouseUp);
     return () => {
@@ -161,8 +167,8 @@ export default function Home() {
           )}
 
 
-          <section className={ `overflow-hidden relative p-4 ${isDesktop || viewMode === 'map' ? 'block' : 'hidden'}` }>
-             <div className="w-full h-full aspect-square relative mx-auto max-h-[calc(100vh-200px)]">
+          <section className={ `overflow-hidden relative ${isDesktop || viewMode === 'map' ? 'block' : 'hidden'}` }>
+             <div className="w-full h-full">
                 <LawyerMapContainer
                   lawyers={filteredLawyers}
                   selectedLawyerId={selectedLawyerId}
