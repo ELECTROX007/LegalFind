@@ -18,7 +18,6 @@ type ViewMode = 'list' | 'map';
 export default function Home() {
   const [filters, setFilters] = useState<any>({
     specializations: [],
-    experience: 'all',
     verified: false,
     premium: false,
   });
@@ -37,19 +36,19 @@ export default function Home() {
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     e.preventDefault();
     isResizing.current = true;
-    document.body.style.cursor = 'col-resize';
+    document.body.classList.add('resizing');
   };
 
   const handleMouseUp = useCallback(() => {
     if (isResizing.current) {
         isResizing.current = false;
-        document.body.style.cursor = 'default';
+        document.body.classList.remove('resizing');
     }
   }, []);
 
   const handleMouseMove = useCallback((e: MouseEvent) => {
     if (isResizing.current && sidebarRef.current) {
-      const newWidth = e.clientX - sidebarRef.current.getBoundingClientRect().left;
+      const newWidth = e.clientX;
       const constrainedWidth = Math.max(320, Math.min(newWidth, window.innerWidth - 320));
       setSidebarWidth(constrainedWidth);
     }
@@ -75,18 +74,6 @@ export default function Home() {
     return allLawyers.filter((lawyer) => {
       if (filters.verified && !lawyer.verified) return false;
       if (filters.premium && !lawyer.premium) return false;
-      if (
-        filters.experience !== 'all' &&
-        lawyer.experience < parseInt(filters.experience.split('+')[0], 10)
-      ) {
-        // This is a simplified logic. e.g. 6-10 should be handled as a range.
-        const exp = filters.experience.split('-').map(Number);
-        if(exp.length > 1) {
-            if (lawyer.experience < exp[0] || lawyer.experience > exp[1]) return false;
-        } else {
-             if (lawyer.experience < parseInt(filters.experience, 10)) return false;
-        }
-      }
       if (
         filters.specializations.length > 0 &&
         !filters.specializations.some((spec: string) =>
@@ -198,5 +185,3 @@ export default function Home() {
     </div>
   );
 }
-
-    

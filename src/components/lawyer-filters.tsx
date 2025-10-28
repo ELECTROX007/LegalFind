@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { specializationsList, experienceLevels } from '@/lib/data';
+import { specializationsList } from '@/lib/data';
 import { MapPin, Loader2 } from 'lucide-react';
 import {
   Accordion,
@@ -30,7 +30,6 @@ interface LawyerFiltersProps {
 export default function LawyerFilters({ onFilterChange, onLocationUpdate }: LawyerFiltersProps) {
   const [filters, setFilters] = useState({
     specializations: [] as string[],
-    experience: 'all',
     verified: false,
     premium: false,
   });
@@ -54,7 +53,6 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
   const handleClearFilters = () => {
     setFilters({
       specializations: [],
-      experience: 'all',
       verified: false,
       premium: false,
     });
@@ -182,25 +180,6 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
               </div>
           </AccordionContent>
         </AccordionItem>
-
-        <div className="space-y-2 pt-4">
-            <h3 className="text-lg font-semibold font-headline">Experience</h3>
-            <Select
-            value={filters.experience}
-            onValueChange={(value) => setFilters(prev => ({ ...prev, experience: value }))}
-            >
-            <SelectTrigger>
-                <SelectValue placeholder="Experience Level" />
-            </SelectTrigger>
-            <SelectContent>
-                {experienceLevels.map((level) => (
-                <SelectItem key={level.value} value={level.value}>
-                    {level.label}
-                </SelectItem>
-                ))}
-            </SelectContent>
-            </Select>
-        </div>
         
         <AccordionItem value="status" className="border-b-0">
             <AccordionTrigger className="text-lg font-semibold font-headline py-0">Status</AccordionTrigger>
