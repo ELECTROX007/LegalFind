@@ -53,6 +53,22 @@ export default function Home() {
       setSidebarWidth(constrainedWidth);
     }
   }, []);
+
+  useEffect(() => {
+    // Attempt to get user's location on initial load
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude } = position.coords;
+        setMapCenter([latitude, longitude]);
+        setUserLocation([latitude, longitude]);
+      },
+      () => {
+        // Fallback to default if permission is denied or fails
+        setMapCenter([28.6139, 77.209]);
+      },
+      { timeout: 5000 }
+    );
+  }, []);
   
   useEffect(() => {
     if (isDesktop && sidebarWidth === 400) { // Only set default on initial desktop view
