@@ -130,42 +130,44 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
 
   return (
     <div className="space-y-6">
-      <div className="space-y-4">
-        <h3 className="text-lg font-semibold font-headline">Location</h3>
-        <Select defaultValue="india">
-          <SelectTrigger><SelectValue placeholder="Country" /></SelectTrigger>
-          <SelectContent><SelectItem value="india">India</SelectItem></SelectContent>
-        </Select>
-        <Select>
-          <SelectTrigger><SelectValue placeholder="State" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="delhi">Delhi</SelectItem>
-            <SelectItem value="maharashtra">Maharashtra</SelectItem>
-            <SelectItem value="karnataka">Karnataka</SelectItem>
-          </SelectContent>
-        </Select>
-         <Select>
-          <SelectTrigger><SelectValue placeholder="City" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="new-delhi">New Delhi</SelectItem>
-            <SelectItem value="mumbai">Mumbai</SelectItem>
-            <SelectItem value="bengaluru">Bengaluru</SelectItem>
-          </SelectContent>
-        </Select>
-        <Button variant="outline" className="w-full" onClick={handleUseMyLocation} disabled={isLocating}>
-          {isLocating ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          ) : (
-            <MapPin className="mr-2 h-4 w-4" />
-          )}
-          {isLocating ? 'Locating...' : 'Use My Location'}
-        </Button>
-      </div>
+      <Accordion type="multiple" collapsible defaultValue={['location', 'specialization']} className="w-full space-y-4">
+        <AccordionItem value="location" className="border-b-0">
+          <AccordionTrigger className="text-lg font-semibold font-headline py-0">Location</AccordionTrigger>
+          <AccordionContent className="pt-4 space-y-4">
+            <Select defaultValue="india">
+              <SelectTrigger><SelectValue placeholder="Country" /></SelectTrigger>
+              <SelectContent><SelectItem value="india">India</SelectItem></SelectContent>
+            </Select>
+            <Select>
+              <SelectTrigger><SelectValue placeholder="State" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="delhi">Delhi</SelectItem>
+                <SelectItem value="maharashtra">Maharashtra</SelectItem>
+                <SelectItem value="karnataka">Karnataka</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select>
+              <SelectTrigger><SelectValue placeholder="City" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="new-delhi">New Delhi</SelectItem>
+                <SelectItem value="mumbai">Mumbai</SelectItem>
+                <SelectItem value="bengaluru">Bengaluru</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button variant="outline" className="w-full" onClick={handleUseMyLocation} disabled={isLocating}>
+              {isLocating ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <MapPin className="mr-2 h-4 w-4" />
+              )}
+              {isLocating ? 'Locating...' : 'Use My Location'}
+            </Button>
+          </AccordionContent>
+        </AccordionItem>
 
-       <Accordion type="single" collapsible defaultValue="item-1" className="w-full">
-        <AccordionItem value="item-1">
-          <AccordionTrigger className="text-lg font-semibold font-headline">Specialization</AccordionTrigger>
-          <AccordionContent>
+        <AccordionItem value="specialization" className="border-b-0">
+          <AccordionTrigger className="text-lg font-semibold font-headline py-0">Specialization</AccordionTrigger>
+          <AccordionContent className="pt-4">
              <div className="space-y-2 max-h-60 overflow-y-auto pr-2">
                 {specializationsList.map((spec) => (
                   <div key={spec} className="flex items-center space-x-2">
@@ -180,48 +182,51 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
               </div>
           </AccordionContent>
         </AccordionItem>
+
+        <div className="space-y-2 pt-4">
+            <h3 className="text-lg font-semibold font-headline">Experience</h3>
+            <Select
+            value={filters.experience}
+            onValueChange={(value) => setFilters(prev => ({ ...prev, experience: value }))}
+            >
+            <SelectTrigger>
+                <SelectValue placeholder="Experience Level" />
+            </SelectTrigger>
+            <SelectContent>
+                {experienceLevels.map((level) => (
+                <SelectItem key={level.value} value={level.value}>
+                    {level.label}
+                </SelectItem>
+                ))}
+            </SelectContent>
+            </Select>
+        </div>
+        
+        <AccordionItem value="status" className="border-b-0">
+            <AccordionTrigger className="text-lg font-semibold font-headline py-0">Status</AccordionTrigger>
+            <AccordionContent className="pt-4 space-y-2">
+                <div className="flex items-center space-x-2">
+                <Checkbox
+                    id="verified"
+                    checked={filters.verified}
+                    onCheckedChange={(checked) => setFilters(prev => ({ ...prev, verified: !!checked }))}
+                />
+                <Label htmlFor="verified">Verified Lawyers Only</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                <Checkbox
+                    id="premium"
+                    checked={filters.premium}
+                    onCheckedChange={(checked) => setFilters(prev => ({ ...prev, premium: !!checked }))}
+                />
+                <Label htmlFor="premium">Premium Members</Label>
+                </div>
+            </AccordionContent>
+        </AccordionItem>
+
       </Accordion>
 
-      <div className="space-y-2">
-        <h3 className="text-lg font-semibold font-headline">Experience</h3>
-        <Select
-          value={filters.experience}
-          onValueChange={(value) => setFilters(prev => ({ ...prev, experience: value }))}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder="Experience Level" />
-          </SelectTrigger>
-          <SelectContent>
-            {experienceLevels.map((level) => (
-              <SelectItem key={level.value} value={level.value}>
-                {level.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div className="space-y-2">
-        <h3 className="text-lg font-semibold font-headline">Status</h3>
-        <div className="flex items-center space-x-2">
-          <Checkbox
-            id="verified"
-            checked={filters.verified}
-            onCheckedChange={(checked) => setFilters(prev => ({ ...prev, verified: !!checked }))}
-          />
-          <Label htmlFor="verified">Verified Lawyers Only</Label>
-        </div>
-        <div className="flex items-center space-x-2">
-          <Checkbox
-            id="premium"
-            checked={filters.premium}
-            onCheckedChange={(checked) => setFilters(prev => ({ ...prev, premium: !!checked }))}
-          />
-          <Label htmlFor="premium">Premium Members</Label>
-        </div>
-      </div>
-      
-      <div className="flex gap-2">
+      <div className="flex gap-2 pt-4">
         <Button onClick={() => onFilterChange(filters)} className="w-full">Apply Filters</Button>
         <Button variant="outline" onClick={handleClearFilters} className="w-full">Clear Filters</Button>
       </div>
