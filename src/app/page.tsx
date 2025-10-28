@@ -118,15 +118,17 @@ export default function Home() {
             </div>
           </aside>
 
-          <section className={ `h-full overflow-hidden relative ${isDesktop || viewMode === 'map' ? 'block' : 'hidden'}` }>
-            <LawyerMapContainer
-              lawyers={filteredLawyers}
-              selectedLawyerId={selectedLawyerId}
-              onMarkerClick={setSelectedLawyerId}
-              center={mapCenter}
-              userLocation={userLocation}
-              isMapViewVisible={isDesktop || viewMode === 'map'}
-            />
+          <section className={ `overflow-hidden relative p-4 ${isDesktop || viewMode === 'map' ? 'block' : 'hidden'}` }>
+             <div className="w-full h-full aspect-square relative mx-auto max-h-[calc(100vh-200px)]">
+                <LawyerMapContainer
+                  lawyers={filteredLawyers}
+                  selectedLawyerId={selectedLawyerId}
+                  onMarkerClick={setSelectedLawyerId}
+                  center={mapCenter}
+                  userLocation={userLocation}
+                  isMapViewVisible={isDesktop || viewMode === 'map'}
+                />
+              </div>
           </section>
         </div>
         
