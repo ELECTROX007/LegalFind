@@ -9,7 +9,7 @@ import LawyerList from '@/components/lawyer-list';
 import LawyerMapContainer from '@/components/map/lawyer-map-container';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
-import { List, Map } from 'lucide-react';
+import { List, Map, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from '@/lib/utils';
@@ -34,6 +34,9 @@ export default function Home() {
   const sidebarRef = useRef<HTMLDivElement>(null);
   const [isResizing, setIsResizing] = useState(false);
   const [sidebarWidth, setSidebarWidth] = useState(400);
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const preCollapseWidthRef = useRef(sidebarWidth);
+
 
   const startResizing = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -48,12 +51,27 @@ export default function Home() {
 
   const resize = useCallback((e: MouseEvent) => {
     if (isResizing && sidebarRef.current) {
-      const newWidth = e.clientX - sidebarRef.current.getBoundingClientRect().left;
-      if (newWidth > 320 && newWidth < 600) { // Min and max width constraints
+        let newWidth = e.clientX;
+        if (isCollapsed) {
+            setIsCollapsed(false);
+        }
+        if (newWidth < 320) newWidth = 320;
+        if (newWidth > 600) newWidth = 600;
         setSidebarWidth(newWidth);
-      }
     }
-  }, [isResizing]);
+  }, [isResizing, isCollapsed]);
+
+  const toggleCollapse = () => {
+    setIsCollapsed(prevState => {
+        if (!prevState) {
+            preCollapseWidthRef.current = sidebarWidth;
+            setSidebarWidth(0);
+        } else {
+            setSidebarWidth(preCollapseWidthRef.current);
+        }
+        return !prevState;
+    });
+  };
 
   useEffect(() => {
     window.addEventListener('mousemove', resize);
@@ -101,6 +119,8 @@ export default function Home() {
         setViewMode('map');
     }
   };
+  
+  const effectiveSidebarWidth = isCollapsed ? 0 : sidebarWidth;
 
   return (
     <div className="flex flex-col h-screen bg-background font-body overflow-hidden">
@@ -110,27 +130,39 @@ export default function Home() {
           <>
             <aside 
               ref={sidebarRef}
-              className="flex flex-col h-full bg-card border-r"
-              style={{ width: `${sidebarWidth}px` }}
+              className="flex flex-col h-full bg-card border-r transition-all duration-300 ease-in-out"
+              style={{ width: `${effectiveSidebarWidth}px`, minWidth: `${effectiveSidebarWidth}px` }}
             >
-              <div className="p-4 flex-shrink-0">
-                 <h2 className="text-2xl font-bold font-headline text-primary">Find a Lawyer</h2>
-                 <p className="text-sm text-muted-foreground mt-1">
-                    Filter by location, specialization, and more.
-                 </p>
-              </div>
-              <Separator />
-              <div className="flex-1 overflow-y-auto">
-                <LawyerFilters 
-                  onFilterChange={setFilters} 
-                  onLocationUpdate={handleLocationUpdate}
-                />
+              <div className={cn("flex flex-col h-full", isCollapsed && "hidden")}>
+                  <div className="p-4 flex-shrink-0">
+                    <h2 className="text-2xl font-bold font-headline text-primary">Find a Lawyer</h2>
+                    <p className="text-sm text-muted-foreground mt-1">
+                        Filter by location, specialization, and more.
+                    </p>
+                  </div>
+                  <Separator />
+                  <div className="flex-1 overflow-y-auto">
+                    <LawyerFilters 
+                      onFilterChange={setFilters} 
+                      onLocationUpdate={handleLocationUpdate}
+                    />
+                  </div>
               </div>
             </aside>
             <div
-              className="w-2 cursor-col-resize bg-border/50 hover:bg-primary/20 transition-colors"
+              className="w-2 cursor-col-resize bg-border/50 hover:bg-primary/20 transition-colors relative"
               onMouseDown={startResizing}
-            />
+            >
+              <Button 
+                onClick={toggleCollapse}
+                variant="ghost"
+                size="icon"
+                className="absolute top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-background hover:bg-accent border shadow-md"
+                style={{left: '-15px'}}
+              >
+                {isCollapsed ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
+              </Button>
+            </div>
             <div className="flex-1 flex flex-col overflow-hidden">
               <div className="flex-1 grid grid-cols-2 overflow-hidden">
                    <section className="flex flex-col h-full overflow-hidden">
