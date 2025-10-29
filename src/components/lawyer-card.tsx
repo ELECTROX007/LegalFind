@@ -1,13 +1,11 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import type { Lawyer } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Star, ShieldCheck, Briefcase, Navigation } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { calculateDistance } from '@/lib/utils';
-import { cn } from '@/lib/utils';
+import { calculateDistance, cn } from '@/lib/utils';
 
 interface LawyerCardProps {
   lawyer: Lawyer;
@@ -17,16 +15,23 @@ interface LawyerCardProps {
 export default function LawyerCard({ lawyer, userLocation }: LawyerCardProps) {
   const image = PlaceHolderImages.find(p => p.id === `lawyer-${lawyer.id}`);
   const avatarUrl = image ? image.imageUrl : lawyer.avatarUrl;
-  
-  const distance = userLocation ? calculateDistance(userLocation[0], userLocation[1], lawyer.location.lat, lawyer.location.lng) : null;
+
+  const distance = userLocation
+    ? calculateDistance(
+        userLocation[0],
+        userLocation[1],
+        lawyer.location.lat,
+        lawyer.location.lng
+      )
+    : null;
 
   const handleGetDirections = () => {
+    let url = `https://www.google.com/maps/search/?api=1&query=${lawyer.location.lat},${lawyer.location.lng}`;
     if (userLocation) {
-      const url = `https://www.google.com/maps/dir/?api=1&origin=${userLocation[0]},${userLocation[1]}&destination=${encodeURIComponent(lawyer.address)}`;
-      window.open(url, '_blank');
+      url = `https://www.google.com/maps/dir/?api=1&origin=${userLocation[0]},${userLocation[1]}&destination=${lawyer.location.lat},${lawyer.location.lng}`;
     }
+    window.open(url, '_blank');
   };
-
 
   return (
     <div className="bg-card p-4 rounded-lg border transition-all duration-300 hover:shadow-md hover:border-primary/50">
@@ -35,6 +40,7 @@ export default function LawyerCard({ lawyer, userLocation }: LawyerCardProps) {
           <AvatarImage src={avatarUrl} alt={lawyer.name} data-ai-hint="person portrait" />
           <AvatarFallback>{lawyer.name.charAt(0)}</AvatarFallback>
         </Avatar>
+
         <div className="flex-1">
           <div className="flex justify-between items-start">
             <Link href={`/lawyers/${lawyer.id}`} className="group">
@@ -42,6 +48,7 @@ export default function LawyerCard({ lawyer, userLocation }: LawyerCardProps) {
                 {lawyer.name}
               </h3>
             </Link>
+
             <div className="flex items-center gap-2">
               {lawyer.premium && (
                 <Badge className="bg-premium text-premium-foreground hover:bg-premium/80">
@@ -57,9 +64,11 @@ export default function LawyerCard({ lawyer, userLocation }: LawyerCardProps) {
               )}
             </div>
           </div>
+
           <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
             {lawyer.specializations.join(', ')}
           </p>
+
           <div className="flex items-center gap-4 text-sm text-muted-foreground mt-3">
             <div className="flex items-center gap-1.5">
               <Briefcase className="h-4 w-4 text-primary" />
@@ -68,13 +77,15 @@ export default function LawyerCard({ lawyer, userLocation }: LawyerCardProps) {
           </div>
         </div>
       </div>
+
       <div className="mt-4 flex gap-2">
-        {userLocation && distance !== null ? (
-            <>
-                <Button asChild className="w-full" variant={'outline'}>
-                  <Link href={`/lawyers/${lawyer.id}`}>View Profile</Link>
-                </Button>
-                <div
+        <Button asChild variant="outline" className={cn(!userLocation && "w-full")}>
+          <Link href={`/lawyers/${lawyer.id}`}>View Profile</Link>
+        </Button>
+
+        {userLocation && distance !== null && (
+          <>
+            <div
               className={cn(
                 "inline-flex items-center justify-center gap-2 rounded-md border border-input bg-background h-10 px-4 text-sm font-medium text-muted-foreground"
               )}
@@ -89,11 +100,7 @@ export default function LawyerCard({ lawyer, userLocation }: LawyerCardProps) {
             >
               Get Directions
             </Button>
-            </>
-        ) : (
-            <Button asChild className="w-full">
-              <Link href={`/lawyers/${lawyer.id}`}>View Profile</Link>
-            </Button>
+          </>
         )}
       </div>
     </div>
