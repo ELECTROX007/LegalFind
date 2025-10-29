@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import { Search, MapPin, Loader2, Star, ShieldCheck, CaseSensitive } from 'lucide-react';
+import { Search, MapPin, Loader2, Star, ShieldCheck, CaseSensitive, Building, LocateFixed } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -23,6 +23,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { cn } from '@/lib/utils';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Separator } from '@/components/ui/separator';
 
 
 interface LawyerFiltersProps {
@@ -129,132 +130,142 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate, isColl
     }, positionOptions.timeout);
   };
 
+  const FilterIcon = ({icon: Icon, label}: {icon: React.ElementType, label: string}) => (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button variant="ghost" size="icon" className="w-full h-12 flex items-center justify-center">
+            <Icon className="h-6 w-6" />
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent side="right"><p>{label}</p></TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  )
+
   if (isCollapsed) {
     return (
-        <TooltipProvider>
-            <div className="p-2 space-y-4 flex flex-col items-center">
-                 <Tooltip>
-                    <TooltipTrigger asChild>
-                        <Button variant="ghost" size="icon"><MapPin className="h-5 w-5" /></Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="right"><p>Location</p></TooltipContent>
-                </Tooltip>
+        <div className="p-2 space-y-2">
+            <FilterIcon icon={Search} label="Search"/>
+            <Separator />
+            <FilterIcon icon={MapPin} label="Location"/>
+            <FilterIcon icon={CaseSensitive} label="Specialization"/>
+            <FilterIcon icon={Star} label="Premium Status"/>
+            <FilterIcon icon={ShieldCheck} label="Verified Status"/>
+            <Separator />
+            <TooltipProvider>
                 <Tooltip>
                     <TooltipTrigger asChild>
-                        <Button variant="ghost" size="icon"><CaseSensitive className="h-5 w-5" /></Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="right"><p>Specialization</p></TooltipContent>
-                </Tooltip>
-                 <Tooltip>
-                    <TooltipTrigger asChild>
-                        <Button variant="ghost" size="icon"><Star className="h-5 w-5" /></Button>
-                    </TooltipTrigger>
-                    <TooltipContent side="right"><p>Status</p></TooltipContent>
-                </Tooltip>
-                 <Tooltip>
-                    <TooltipTrigger asChild>
-                        <Button variant="ghost" size="icon" onClick={handleUseMyLocation} disabled={isLocating}>
-                            {isLocating ? <Loader2 className="h-5 w-5 animate-spin" /> : <MapPin className="h-5 w-5" />}
+                        <Button variant="ghost" size="icon" className="w-full h-12" onClick={handleUseMyLocation} disabled={isLocating}>
+                            {isLocating ? <Loader2 className="h-6 w-6 animate-spin" /> : <LocateFixed className="h-6 w-6" />}
                         </Button>
                     </TooltipTrigger>
                     <TooltipContent side="right"><p>Use My Location</p></TooltipContent>
                 </Tooltip>
-            </div>
-        </TooltipProvider>
+            </TooltipProvider>
+        </div>
     )
   }
 
   return (
-    <div className="p-4 space-y-6">
-        <div className="relative">
-            <Input
-            placeholder="Search by name, court, city..."
-            className="pl-10 h-11 text-base"
-            />
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+    <div className="flex flex-col h-full">
+        <div className="p-4 flex-shrink-0">
+            <h2 className="text-2xl font-bold font-headline text-primary">Find a Lawyer</h2>
+            <p className="text-sm text-muted-foreground mt-1">Filter by location, specialization, and more.</p>
         </div>
+        <Separator/>
+        <div className="flex-1 overflow-y-auto p-4 space-y-6">
+            <div className="relative">
+                <Input
+                placeholder="Search by name, court, city..."
+                className="pl-10 h-11 text-base"
+                />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+            </div>
 
-      <Accordion type="multiple" defaultValue={['location', 'specialization', 'status']} className="w-full space-y-2">
-        <AccordionItem value="location" className="border-b-0">
-          <AccordionTrigger className="text-lg font-semibold font-headline py-0">Location</AccordionTrigger>
-          <AccordionContent className="pt-4 space-y-4">
-            <Select defaultValue="india">
-              <SelectTrigger><SelectValue placeholder="Country" /></SelectTrigger>
-              <SelectContent><SelectItem value="india">India</SelectItem></SelectContent>
-            </Select>
-            <Select>
-              <SelectTrigger><SelectValue placeholder="State" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="delhi">Delhi</SelectItem>
-                <SelectItem value="maharashtra">Maharashtra</SelectItem>
-                <SelectItem value="karnataka">Karnataka</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select>
-              <SelectTrigger><SelectValue placeholder="City" /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="new-delhi">New Delhi</SelectItem>
-                <SelectItem value="mumbai">Mumbai</SelectItem>
-                <SelectItem value="bengaluru">Bengaluru</SelectItem>
-              </SelectContent>
-            </Select>
+            <Accordion type="multiple" defaultValue={['location', 'specialization', 'status']} className="w-full space-y-2">
+                <AccordionItem value="location" className="border-b-0">
+                <AccordionTrigger className="text-lg font-semibold font-headline py-0">Location</AccordionTrigger>
+                <AccordionContent className="pt-4 space-y-4">
+                    <Select defaultValue="india">
+                    <SelectTrigger><SelectValue placeholder="Country" /></SelectTrigger>
+                    <SelectContent><SelectItem value="india">India</SelectItem></SelectContent>
+                    </Select>
+                    <Select>
+                    <SelectTrigger><SelectValue placeholder="State" /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="delhi">Delhi</SelectItem>
+                        <SelectItem value="maharashtra">Maharashtra</SelectItem>
+                        <SelectItem value="karnataka">Karnataka</SelectItem>
+                    </SelectContent>
+                    </Select>
+                    <Select>
+                    <SelectTrigger><SelectValue placeholder="City" /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="new-delhi">New Delhi</SelectItem>
+                        <SelectItem value="mumbai">Mumbai</SelectItem>
+                        <SelectItem value="bengaluru">Bengaluru</SelectItem>
+                    </SelectContent>
+                    </Select>
+                </AccordionContent>
+                </AccordionItem>
+
+                <AccordionItem value="specialization" className="border-b-0">
+                <AccordionTrigger className="text-lg font-semibold font-headline py-0">Specialization</AccordionTrigger>
+                <AccordionContent className="pt-4">
+                    <div className="space-y-2 max-h-60 overflow-y-auto pr-2">
+                        {specializationsList.map((spec) => (
+                        <div key={spec} className="flex items-center space-x-2">
+                            <Checkbox
+                            id={spec}
+                            checked={filters.specializations.includes(spec)}
+                            onCheckedChange={(checked) => handleSpecializationChange(spec, !!checked)}
+                            />
+                            <Label htmlFor={spec} className="font-normal">{spec}</Label>
+                        </div>
+                        ))}
+                    </div>
+                </AccordionContent>
+                </AccordionItem>
+                
+                <AccordionItem value="status" className="border-b-0">
+                    <AccordionTrigger className="text-lg font-semibold font-headline py-0">Status</AccordionTrigger>
+                    <AccordionContent className="pt-4 space-y-3">
+                        <div className="flex items-center space-x-2">
+                        <Checkbox
+                            id="verified"
+                            checked={filters.verified}
+                            onCheckedChange={(checked) => setFilters(prev => ({ ...prev, verified: !!checked }))}
+                        />
+                        <Label htmlFor="verified" className="font-normal">Verified Lawyers Only</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                        <Checkbox
+                            id="premium"
+                            checked={filters.premium}
+                            onCheckedChange={(checked) => setFilters(prev => ({ ...prev, premium: !!checked }))}
+                        />
+                        <Label htmlFor="premium" className="font-normal">Premium Members</Label>
+                        </div>
+                    </AccordionContent>
+                </AccordionItem>
+
+            </Accordion>
+        </div>
+        <div className="p-4 mt-auto border-t space-y-4">
             <Button variant="outline" className="w-full" onClick={handleUseMyLocation} disabled={isLocating}>
-              {isLocating ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <MapPin className="mr-2 h-4 w-4" />
-              )}
-              {isLocating ? 'Locating...' : 'Use My Current Location'}
+                {isLocating ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                    <LocateFixed className="mr-2 h-4 w-4" />
+                )}
+                {isLocating ? 'Locating...' : 'Use My Current Location'}
             </Button>
-          </AccordionContent>
-        </AccordionItem>
-
-        <AccordionItem value="specialization" className="border-b-0">
-          <AccordionTrigger className="text-lg font-semibold font-headline py-0">Specialization</AccordionTrigger>
-          <AccordionContent className="pt-4">
-             <div className="space-y-2 max-h-60 overflow-y-auto pr-2">
-                {specializationsList.map((spec) => (
-                  <div key={spec} className="flex items-center space-x-2">
-                    <Checkbox
-                      id={spec}
-                      checked={filters.specializations.includes(spec)}
-                      onCheckedChange={(checked) => handleSpecializationChange(spec, !!checked)}
-                    />
-                    <Label htmlFor={spec} className="font-normal">{spec}</Label>
-                  </div>
-                ))}
-              </div>
-          </AccordionContent>
-        </AccordionItem>
-        
-        <AccordionItem value="status" className="border-b-0">
-            <AccordionTrigger className="text-lg font-semibold font-headline py-0">Status</AccordionTrigger>
-            <AccordionContent className="pt-4 space-y-3">
-                <div className="flex items-center space-x-2">
-                <Checkbox
-                    id="verified"
-                    checked={filters.verified}
-                    onCheckedChange={(checked) => setFilters(prev => ({ ...prev, verified: !!checked }))}
-                />
-                <Label htmlFor="verified" className="font-normal">Verified Lawyers Only</Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                <Checkbox
-                    id="premium"
-                    checked={filters.premium}
-                    onCheckedChange={(checked) => setFilters(prev => ({ ...prev, premium: !!checked }))}
-                />
-                <Label htmlFor="premium" className="font-normal">Premium Members</Label>
-                </div>
-            </AccordionContent>
-        </AccordionItem>
-
-      </Accordion>
-
-      <div className="flex gap-2 pt-4">
-        <Button onClick={() => onFilterChange(filters)} className="w-full">Apply Filters</Button>
-        <Button variant="outline" onClick={handleClearFilters} className="w-full">Clear All</Button>
-      </div>
+            <div className="flex gap-2">
+                <Button onClick={() => onFilterChange(filters)} className="w-full">Apply Filters</Button>
+                <Button variant="outline" onClick={handleClearFilters} className="w-full">Clear All</Button>
+            </div>
+        </div>
     </div>
   );
 }
