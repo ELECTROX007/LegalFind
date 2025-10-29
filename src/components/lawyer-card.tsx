@@ -69,11 +69,11 @@ export default function LawyerCard({ lawyer, userLocation }: LawyerCardProps) {
         </div>
       </div>
       <div className="mt-4 flex gap-2">
-        <Button asChild className="w-full" variant={userLocation && distance !== null ? 'outline' : 'default'}>
-          <Link href={`/lawyers/${lawyer.id}`}>View Profile</Link>
-        </Button>
         {userLocation && distance !== null ? (
             <>
+                <Button asChild className="w-full" variant={'outline'}>
+                  <Link href={`/lawyers/${lawyer.id}`}>View Profile</Link>
+                </Button>
                 <div
               className={cn(
                 "inline-flex items-center justify-center gap-2 rounded-md border border-input bg-background h-10 px-4 text-sm font-medium text-muted-foreground"
@@ -90,7 +90,11 @@ export default function LawyerCard({ lawyer, userLocation }: LawyerCardProps) {
               Get Directions
             </Button>
             </>
-        ) : null}
+        ) : (
+            <Button asChild className="w-full">
+              <Link href={`/lawyers/${lawyer.id}`}>View Profile</Link>
+            </Button>
+        )}
       </div>
     </div>
   );
