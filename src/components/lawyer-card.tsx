@@ -22,7 +22,7 @@ export default function LawyerCard({ lawyer, userLocation }: LawyerCardProps) {
 
   const handleGetDirections = () => {
     if (userLocation) {
-      const url = `https://www.google.com/maps/dir/?api=1&origin=${userLocation[0]},${userLocation[1]}&destination=${lawyer.location.lat},${lawyer.location.lng}`;
+      const url = `https://www.google.com/maps/dir/?api=1&origin=${userLocation[0]},${userLocation[1]}&destination=${encodeURIComponent(lawyer.address)}`;
       window.open(url, '_blank');
     }
   };
@@ -69,7 +69,7 @@ export default function LawyerCard({ lawyer, userLocation }: LawyerCardProps) {
         </div>
       </div>
       <div className="mt-4 flex gap-2">
-        <Button asChild className="w-full" variant="outline">
+        <Button asChild className="w-full" variant={userLocation && distance !== null ? 'outline' : 'default'}>
           <Link href={`/lawyers/${lawyer.id}`}>View Profile</Link>
         </Button>
         {userLocation && distance !== null ? (
@@ -90,9 +90,7 @@ export default function LawyerCard({ lawyer, userLocation }: LawyerCardProps) {
               Get Directions
             </Button>
             </>
-        ) : (
-             <Button className="w-full bg-accent hover:bg-accent/90">Contact Now</Button>
-        )}
+        ) : null}
       </div>
     </div>
   );
