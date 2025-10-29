@@ -7,12 +7,12 @@ import Header from '@/components/header';
 import LawyerFilters from '@/components/lawyer-filters';
 import LawyerList from '@/components/lawyer-list';
 import LawyerMapContainer from '@/components/map/lawyer-map-container';
-import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
-import { List, Map, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { List, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from '@/lib/utils';
+
 
 type ViewMode = 'list' | 'map';
 
@@ -28,20 +28,17 @@ export default function Home() {
   const [mapCenter, setMapCenter] = useState<[number, number]>([28.6139, 77.209]); // Default to Delhi
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('list');
-  const [isClient, setIsClient] = useState(false);
 
   const isDesktop = useMediaQuery('(min-width: 768px)');
   
-  // State for resizable panels
   const layoutRef = useRef<HTMLDivElement>(null);
   const leftPanelRef = useRef<HTMLDivElement>(null);
-  const rightPanelRef = useRef<HTMLDivElement>(null);
   
   const [leftPanelWidth, setLeftPanelWidth] = useState(350);
-  const [rightPanelWidth, setRightPanelWidth] = useState(500);
+  const [rightPanelWidth, setRightPanelWidth] = useState(400);
 
   const [isLeftPanelCollapsed, setIsLeftPanelCollapsed] = useState(false);
-  const [isRightPanelCollapsed, setIsRightPanelCollapsed] = useState(false);
+  const [isRightPanelCollapsed, setIsRightPanelCollapsed] = useState(true);
   
   const [preCollapseLeftWidth, setPreCollapseLeftWidth] = useState(leftPanelWidth);
   const [preCollapseRightWidth, setPreCollapseRightWidth] = useState(rightPanelWidth);
@@ -63,46 +60,36 @@ export default function Home() {
     if (!activeResizer || !layoutRef.current) return;
 
     const layoutRect = layoutRef.current.getBoundingClientRect();
-    const minWidth = 280;
-    const maxWidth = 600;
+    const minPanelWidth = 280;
 
     if (activeResizer === 'left') {
         let newLeftWidth = e.clientX - layoutRect.left;
-        if (newLeftWidth < minWidth) newLeftWidth = minWidth;
-        if (newLeftWidth > maxWidth) newLeftWidth = maxWidth;
-
-        if (isLeftPanelCollapsed && newLeftWidth > COLLAPSED_WIDTH + 20) {
-            setIsLeftPanelCollapsed(false);
-        } else if (!isLeftPanelCollapsed && newLeftWidth < 200) {
-            setPreCollapseLeftWidth(leftPanelWidth);
-            setIsLeftPanelCollapsed(true);
-            setLeftPanelWidth(COLLAPSED_WIDTH);
-            stopResizing();
-            return;
-        }
-        if(!isLeftPanelCollapsed) setLeftPanelWidth(newLeftWidth);
-
-    } else if (activeResizer === 'right') {
-      const totalWidth = layoutRef.current.clientWidth;
-      let newMapWidth = totalWidth - (e.clientX - layoutRect.left);
-      
-      let newRightPanelWidth = totalWidth - leftPanelWidth - newMapWidth - 4; // 4 for 2 resizers
-
-      if (newRightPanelWidth < minWidth) newRightPanelWidth = minWidth;
-      if (newRightPanelWidth > maxWidth) newRightPanelWidth = maxWidth;
-
-      if (isRightPanelCollapsed && newRightPanelWidth > COLLAPSED_WIDTH + 20) {
-          setIsRightPanelCollapsed(false);
-      } else if (!isRightPanelCollapsed && newRightPanelWidth < 200) {
-          setPreCollapseRightWidth(rightPanelWidth);
-          setIsRightPanelCollapsed(true);
-          setRightPanelWidth(COLLAPSED_WIDTH);
+        if (newLeftWidth < minPanelWidth / 2) {
+          setIsLeftPanelCollapsed(true);
+          setLeftPanelWidth(COLLAPSED_WIDTH);
           stopResizing();
           return;
+        }
+        if (newLeftWidth < minPanelWidth) newLeftWidth = minPanelWidth;
+        
+        setIsLeftPanelCollapsed(false);
+        setLeftPanelWidth(newLeftWidth);
+
+    } else if (activeResizer === 'right') {
+      let newRightWidth = e.clientX - layoutRect.left - leftPanelWidth;
+      
+      if(newRightWidth < minPanelWidth / 2) {
+        setIsRightPanelCollapsed(true);
+        setRightPanelWidth(COLLAPSED_WIDTH);
+        stopResizing();
+        return;
       }
-      if(!isRightPanelCollapsed) setRightPanelWidth(newRightPanelWidth);
+      if (newRightWidth < minPanelWidth) newRightWidth = minPanelWidth;
+
+      setIsRightPanelCollapsed(false);
+      setRightPanelWidth(newRightWidth);
     }
-  }, [activeResizer, leftPanelWidth, isLeftPanelCollapsed, isRightPanelCollapsed, stopResizing]);
+  }, [activeResizer, leftPanelWidth, stopResizing]);
 
 
   const toggleLeftPanel = () => {
@@ -125,12 +112,11 @@ export default function Home() {
               setPreCollapseRightWidth(rightPanelWidth);
               setRightPanelWidth(COLLAPSED_WIDTH);
           } else { // expanding
-              setRightPanelWidth(preCollapseRightWidth > 280 ? preCollapseRightWidth : 500);
+              setRightPanelWidth(preCollapseRightWidth > 280 ? preCollapseRightWidth : 400);
           }
           return nextState;
       });
   };
-
 
   useEffect(() => {
     window.addEventListener('mousemove', onResize);
@@ -140,10 +126,6 @@ export default function Home() {
       window.removeEventListener('mouseup', stopResizing);
     };
   }, [onResize, stopResizing]);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
 
   const filteredLawyers = useMemo(() => {
     return allLawyers.filter((lawyer) => {
@@ -188,7 +170,7 @@ export default function Home() {
             <aside 
               ref={leftPanelRef}
               className="flex flex-col h-full bg-card border-r transition-all duration-300 ease-in-out"
-              style={{ width: `${leftPanelWidth}px`, minWidth: `${leftPanelWidth}px` }}
+              style={{ width: `${leftPanelWidth}px`, flexShrink: 0 }}
             >
               <div className="flex-1 flex flex-col overflow-y-auto">
                 <LawyerFilters 
@@ -213,12 +195,11 @@ export default function Home() {
               </Button>
             </div>
             
-            <section
-                ref={rightPanelRef}
-                className="flex flex-col h-full overflow-hidden transition-all duration-300 ease-in-out"
-                style={{ width: `${rightPanelWidth}px`, minWidth: `${rightPanelWidth}px` }}
+            <aside
+                className="flex flex-col h-full overflow-hidden bg-background border-r transition-all duration-300 ease-in-out"
+                style={{ width: `${rightPanelWidth}px`, flexShrink: 0 }}
             >
-                <div className={cn("p-4 border-b flex-shrink-0", isRightPanelCollapsed && "p-2 flex items-center justify-center")}>
+                <div className={cn("p-4 border-b flex-shrink-0 bg-card", isRightPanelCollapsed && "p-2 flex items-center justify-center")}>
                   <h3 className={cn("font-semibold", isRightPanelCollapsed && "hidden")}>{filteredLawyers.length} Lawyers Found</h3>
                   {isRightPanelCollapsed && <List className="h-5 w-5" />}
                 </div>
@@ -229,7 +210,7 @@ export default function Home() {
                         userLocation={userLocation}
                     />}
                 </div>
-            </section>
+            </aside>
             
              <div
               className="w-2 cursor-col-resize bg-border/50 hover:bg-primary/20 transition-colors relative"
@@ -242,11 +223,11 @@ export default function Home() {
                 className="absolute top-1/2 -translate-y-1/2 h-8 w-8 rounded-full bg-background hover:bg-accent border shadow-md z-10"
                 style={{left: '-15px'}}
               >
-                {isRightPanelCollapsed ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
+                {isRightPanelCollapsed ? <ChevronsLeft className="h-4 w-4" /> : <ChevronsRight className="h-4 w-4" />}
               </Button>
             </div>
 
-            <div className="flex-1 flex flex-col overflow-hidden relative border-l">
+            <div className="flex-1 flex flex-col overflow-hidden">
                 <LawyerMapContainer
                     lawyers={filteredLawyers}
                     selectedLawyerId={selectedLawyerId}
@@ -272,7 +253,7 @@ export default function Home() {
                         Lawyers ({filteredLawyers.length})
                     </TabsTrigger>
                     <TabsTrigger value="map" className="w-full">
-                         <Map className="mr-2 h-4 w-4" />
+                         <List className="mr-2 h-4 w-4" />
                         Map
                     </TabsTrigger>
                 </TabsList>
@@ -284,7 +265,6 @@ export default function Home() {
                       isCollapsed={false}
                     />
                   </div>
-                  <Separator />
                   <div className="flex-1 overflow-y-auto">
                     <LawyerList
                         lawyers={filteredLawyers}
@@ -293,7 +273,7 @@ export default function Home() {
                     />
                   </div>
                 </TabsContent>
-                <TabsContent value="map" className="flex-1 overflow-hidden focus-visible:ring-0 m-0">
+                <TabsContent value="map" className="flex-1 overflow-hidden focus-visible:ring-0 m-0 relative">
                      <LawyerMapContainer
                         lawyers={filteredLawyers}
                         selectedLawyerId={selectedLawyerId}
