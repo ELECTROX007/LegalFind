@@ -74,16 +74,21 @@ export default function LawyerCard({ lawyer, userLocation }: LawyerCardProps) {
         </Button>
         {userLocation && distance !== null ? (
             <>
-                <div className={cn(
-                    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
-                    "border border-input bg-background h-10 px-4 py-2"
-                )}>
-                    <Navigation className="h-4 w-4" />
-                    {distance.toFixed(1)} km
-                </div>
-                <Button className="flex-grow bg-accent hover:bg-accent/90 text-accent-foreground" onClick={handleGetDirections}>
-                    Get Directions
-                </Button>
+                <div
+              className={cn(
+                "inline-flex items-center justify-center gap-2 rounded-md border border-input bg-background h-10 px-4 text-sm font-medium text-muted-foreground"
+              )}
+            >
+              <Navigation className="h-4 w-4 text-primary" />
+              {distance.toFixed(1)} km
+            </div>
+
+            <Button
+              onClick={handleGetDirections}
+              className="flex-grow bg-accent hover:bg-accent/90 text-accent-foreground"
+            >
+              Get Directions
+            </Button>
             </>
         ) : (
              <Button className="w-full bg-accent hover:bg-accent/90">Contact Now</Button>
