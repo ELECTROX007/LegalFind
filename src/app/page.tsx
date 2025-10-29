@@ -15,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from '@/lib/utils';
 
 type ViewMode = 'list' | 'map';
+const COLLAPSED_WIDTH = 56; // 14rem
 
 export default function Home() {
   const [filters, setFilters] = useState<any>({
@@ -52,24 +53,33 @@ export default function Home() {
   const resize = useCallback((e: MouseEvent) => {
     if (isResizing && sidebarRef.current) {
         let newWidth = e.clientX;
-        if (isCollapsed) {
-            setIsCollapsed(false);
-        }
-        if (newWidth < 320) newWidth = 320;
+        if (newWidth < 280) newWidth = 280; // Min expanded width
         if (newWidth > 600) newWidth = 600;
+        
+        if (isCollapsed && newWidth > COLLAPSED_WIDTH + 50) {
+          setIsCollapsed(false);
+        } else if (!isCollapsed && newWidth < 200) {
+          // Snap to collapsed
+          preCollapseWidthRef.current = sidebarWidth;
+          setIsCollapsed(true);
+          setSidebarWidth(COLLAPSED_WIDTH);
+          stopResizing();
+          return;
+        }
         setSidebarWidth(newWidth);
     }
-  }, [isResizing, isCollapsed]);
+  }, [isResizing, isCollapsed, sidebarWidth, stopResizing]);
 
   const toggleCollapse = () => {
     setIsCollapsed(prevState => {
-        if (!prevState) {
+        const nextState = !prevState;
+        if (nextState) {
             preCollapseWidthRef.current = sidebarWidth;
-            setSidebarWidth(0);
+            setSidebarWidth(COLLAPSED_WIDTH);
         } else {
-            setSidebarWidth(preCollapseWidthRef.current);
+            setSidebarWidth(preCollapseWidthRef.current > 280 ? preCollapseWidthRef.current : 400);
         }
-        return !prevState;
+        return nextState;
     });
   };
 
@@ -119,8 +129,6 @@ export default function Home() {
         setViewMode('map');
     }
   };
-  
-  const effectiveSidebarWidth = isCollapsed ? 0 : sidebarWidth;
 
   return (
     <div className="flex flex-col h-screen bg-background font-body overflow-hidden">
@@ -131,20 +139,21 @@ export default function Home() {
             <aside 
               ref={sidebarRef}
               className="flex flex-col h-full bg-card border-r transition-all duration-300 ease-in-out"
-              style={{ width: `${effectiveSidebarWidth}px`, minWidth: `${effectiveSidebarWidth}px` }}
+              style={{ width: `${sidebarWidth}px`, minWidth: `${sidebarWidth}px` }}
             >
-              <div className={cn("flex flex-col h-full", isCollapsed && "hidden")}>
-                  <div className="p-4 flex-shrink-0">
-                    <h2 className="text-2xl font-bold font-headline text-primary">Find a Lawyer</h2>
-                    <p className="text-sm text-muted-foreground mt-1">
+              <div className="flex flex-col h-full overflow-hidden">
+                  <div className={cn("p-4 flex-shrink-0", isCollapsed && "p-2")}>
+                    <h2 className={cn("text-2xl font-bold font-headline text-primary", isCollapsed && "hidden")}>Find a Lawyer</h2>
+                    <p className={cn("text-sm text-muted-foreground mt-1", isCollapsed && "hidden")}>
                         Filter by location, specialization, and more.
                     </p>
                   </div>
-                  <Separator />
-                  <div className="flex-1 overflow-y-auto">
+                  <Separator className={cn(isCollapsed && "hidden")} />
+                  <div className="flex-1 overflow-y-auto overflow-x-hidden">
                     <LawyerFilters 
                       onFilterChange={setFilters} 
                       onLocationUpdate={handleLocationUpdate}
+                      isCollapsed={isCollapsed}
                     />
                   </div>
               </div>
@@ -214,6 +223,7 @@ export default function Home() {
                     <LawyerFilters 
                       onFilterChange={setFilters} 
                       onLocationUpdate={handleLocationUpdate}
+                      isCollapsed={false}
                     />
                   </div>
                   <Separator />

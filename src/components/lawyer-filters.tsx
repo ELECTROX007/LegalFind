@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import { Search } from 'lucide-react';
+import { Search, MapPin, Loader2, Star, ShieldCheck, CaseSensitive } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -14,7 +14,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { specializationsList } from '@/lib/data';
-import { MapPin, Loader2 } from 'lucide-react';
 import {
   Accordion,
   AccordionContent,
@@ -22,14 +21,17 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from '@/lib/utils';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 
 interface LawyerFiltersProps {
   onFilterChange: (filters: any) => void;
   onLocationUpdate: (coords: { lat: number; lng: number }) => void;
+  isCollapsed: boolean;
 }
 
-export default function LawyerFilters({ onFilterChange, onLocationUpdate }: LawyerFiltersProps) {
+export default function LawyerFilters({ onFilterChange, onLocationUpdate, isCollapsed }: LawyerFiltersProps) {
   const [filters, setFilters] = useState({
     specializations: [] as string[],
     verified: false,
@@ -127,6 +129,40 @@ export default function LawyerFilters({ onFilterChange, onLocationUpdate }: Lawy
     }, positionOptions.timeout);
   };
 
+  if (isCollapsed) {
+    return (
+        <TooltipProvider>
+            <div className="p-2 space-y-4 flex flex-col items-center">
+                 <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button variant="ghost" size="icon"><MapPin className="h-5 w-5" /></Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="right"><p>Location</p></TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button variant="ghost" size="icon"><CaseSensitive className="h-5 w-5" /></Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="right"><p>Specialization</p></TooltipContent>
+                </Tooltip>
+                 <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button variant="ghost" size="icon"><Star className="h-5 w-5" /></Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="right"><p>Status</p></TooltipContent>
+                </Tooltip>
+                 <Tooltip>
+                    <TooltipTrigger asChild>
+                        <Button variant="ghost" size="icon" onClick={handleUseMyLocation} disabled={isLocating}>
+                            {isLocating ? <Loader2 className="h-5 w-5 animate-spin" /> : <MapPin className="h-5 w-5" />}
+                        </Button>
+                    </TooltipTrigger>
+                    <TooltipContent side="right"><p>Use My Location</p></TooltipContent>
+                </Tooltip>
+            </div>
+        </TooltipProvider>
+    )
+  }
 
   return (
     <div className="p-4 space-y-6">
