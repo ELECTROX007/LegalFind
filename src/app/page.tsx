@@ -38,7 +38,7 @@ export default function Home() {
   const [rightPanelWidth, setRightPanelWidth] = useState(400);
 
   const [isLeftPanelCollapsed, setIsLeftPanelCollapsed] = useState(false);
-  const [isRightPanelCollapsed, setIsRightPanelCollapsed] = useState(true);
+  const [isRightPanelCollapsed, setIsRightPanelCollapsed] = useState(false);
   
   const [preCollapseLeftWidth, setPreCollapseLeftWidth] = useState(leftPanelWidth);
   const [preCollapseRightWidth, setPreCollapseRightWidth] = useState(rightPanelWidth);
@@ -227,7 +227,7 @@ export default function Home() {
               </Button>
             </div>
 
-            <div className="flex-1 flex flex-col overflow-hidden">
+            <div className="flex-1 flex flex-col overflow-hidden border">
                 <LawyerMapContainer
                     lawyers={filteredLawyers}
                     selectedLawyerId={selectedLawyerId}
