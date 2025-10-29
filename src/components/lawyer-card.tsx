@@ -25,10 +25,12 @@ export default function LawyerCard({ lawyer, userLocation }: LawyerCardProps) {
       )
     : null;
 
+  // ✅ Improved for exact location pin
   const handleGetDirections = () => {
-    let url = `https://www.google.com/maps/search/?api=1&query=${lawyer.location.lat},${lawyer.location.lng}`;
+    let url = `https://www.google.com/maps/place/${lawyer.location.lat},${lawyer.location.lng}`;
     if (userLocation) {
-      url = `https://www.google.com/maps/dir/?api=1&origin=${userLocation[0]},${userLocation[1]}&destination=${lawyer.location.lat},${lawyer.location.lng}`;
+      // if user location is known → route with both origin and destination
+      url = `https://www.google.com/maps/dir/?api=1&origin=${userLocation[0]},${userLocation[1]}&destination=${lawyer.location.lat},${lawyer.location.lng}&travelmode=driving`;
     }
     window.open(url, '_blank');
   };
@@ -87,8 +89,9 @@ export default function LawyerCard({ lawyer, userLocation }: LawyerCardProps) {
           <>
             <div
               className={cn(
-                "inline-flex items-center justify-center gap-2 rounded-md border border-input bg-background h-10 px-4 text-sm font-medium text-muted-foreground"
+                "inline-flex items-center justify-center gap-2 rounded-md border border-input bg-background h-10 px-4 text-sm font-medium text-muted-foreground cursor-pointer hover:bg-muted"
               )}
+              onClick={handleGetDirections} // also clickable
             >
               <Navigation className="h-4 w-4 text-primary" />
               {distance.toFixed(1)} km
