@@ -72,7 +72,7 @@ export default function LawyerCard({ lawyer, userLocation }: LawyerCardProps) {
         <Button asChild className="w-full" variant="outline">
           <Link href={`/lawyers/${lawyer.id}`}>View Profile</Link>
         </Button>
-        {userLocation && distance !== null ? (
+        {userLocation && distance !== null && (
             <>
                 <div className={cn(
                     "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
@@ -85,8 +85,6 @@ export default function LawyerCard({ lawyer, userLocation }: LawyerCardProps) {
                     Get Directions
                 </Button>
             </>
-        ) : (
-          <Button className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">Book Consultation</Button>
         )}
       </div>
     </div>
