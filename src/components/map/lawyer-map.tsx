@@ -90,15 +90,14 @@ export default function LawyerMap({
       map.addLayer(clusterGroup.current);
     }
     
+    // Invalidate size on re-renders to ensure it fills the container
     const map = mapInstance.current;
-    // Cleanup function
-    return () => {
-      if (map) {
-        map.remove();
-        mapInstance.current = null;
-      }
-    };
-  }, []); // Empty dependency array ensures this runs only once on mount and unmount
+    if (map) {
+      const timer = setTimeout(() => map.invalidateSize(), 300); // Debounce resize
+      return () => clearTimeout(timer);
+    }
+
+  });
 
   useEffect(() => {
     if (mapInstance.current && center && isFinite(center[0]) && isFinite(center[1])) {
